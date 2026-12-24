@@ -1469,7 +1469,7 @@ function ghChanged() {
   ghSchedule(Date.now() - gh.firstDirty > 120000 ? 0 : 20000);
 }
 function ghSchedule(ms) { if (!ghReady()) return; clearTimeout(gh.timer); gh.timer = setTimeout(ghSync, ms); }
-async function ghSync() {
+async function ghSync(manual) {
   if (!ghReady()) return;
   if (gh.busy) { gh.again = true; return; }
   gh.busy = true;
@@ -1477,10 +1477,10 @@ async function ghSync() {
   ghPaint('syncing');
   try {
     await imgUploadPending();
-    let done = false;
+    let done = false, moved = false;
     for (let attempt = 0; attempt < 4 && !done; attempt++) {
       const remote = await ghGet();
-      if (remote.exists && remote.data && mergeRemote(remote.data)) scheduleRefresh();
+      if (remote.exists && remote.data && mergeRemote(remote.data)) { scheduleRefresh(); moved = true; }
       gh.sha = remote.exists ? remote.sha : null;
       const ver = gh.ver, text = stable(syncPayload());
       if (remote.exists && remote.data && text === stable(remote.data)) { if (gh.ver === ver) gh.firstDirty = 0; done = true; break; }
@@ -1488,16 +1488,21 @@ async function ghSync() {
       if (put.conflict) continue;   // another device saved at the same moment: fetch again and combine
       gh.sha = put.sha;
       if (gh.ver === ver) gh.firstDirty = 0;
-      done = true;
+      done = true; moved = true;
     }
     if (!done) throw Object.assign(new Error('conflict'), { status: 409 });
     gh.lastSync = Date.now();
     gh.error = '';
     ghSaveCfg();
     if (lsTimer) { clearTimeout(lsTimer); lsSave(); }
+    // A short "Synced" only when something actually moved, on opening, when asked, or once it works again.
+    if (moved || manual === true || !gh.toldOnce || gh.lastResult === 'error') toast('Synced', 1000);
+    gh.toldOnce = true; gh.lastResult = 'ok';
     ghPaint('ok');
   } catch (e) {
     gh.error = ghErrorText(e);
+    if (gh.lastResult !== 'error') toast(gh.error, 3500);
+    gh.lastResult = 'error';
     ghPaint('error');
   } finally {
     gh.busy = false;
@@ -1543,7 +1548,7 @@ async function ghConnect() {
     render();
     if (info && info.private === false) toast('That repository is public, so anyone could see your cards. Make it private on GitHub.');
     await ghSync();
-    if (gh.status === 'ok' && !(info && info.private === false)) toast('Connected to GitHub');
+
   } catch (e) {
     gh.cfg = null;
     ghSaveCfg();
@@ -2564,7 +2569,7 @@ function viewHome() {
   }).join('');
   const header = `<claude-header class="bar"><span class="grow"></span><button class="icon-btn" data-act="go" data-to="stats" aria-label="Stats">${I.stats}</button><button class="icon-btn" data-act="go" data-to="prefs" aria-label="Settings">${I.prefs}</button></claude-header>`;
   const offer = ui.localOffer ? `<div class="banner"><p>This device has ${fmtNum(ui.localOffer.count)} ${plural(ui.localOffer.count, 'card')} that ${ui.localOffer.count === 1 ? 'isn’t' : 'aren’t'} in your account yet.</p><div class="row-btns"><button class="btn primary" data-act="local-accept">Add them</button><button class="btn" data-act="local-dismiss">Ignore</button></div></div>` : '';
-  const sync = `<p class="sync${syncWarn() ? ' warn' : ''}" id="sync">${esc(syncText())}</p>`;
+  const sync = '';   // syncing shows as a short popup instead
   if (!ds.length) {
     return `<div class="view">${header}<main class="scroll">
       <h1 class="title">Decks</h1>${sync}${offer}
@@ -2605,7 +2610,6 @@ function viewDeck(id) {
     <header class="bar">${backBtn('Decks')}<span class="grow"></span><button class="icon-btn" data-act="deck-menu" data-id="${id}" aria-label="Deck options">${I.dots}</button></header>
     <main class="scroll">
       <h1 class="title">${deckLabel(d.name)}</h1>
-      <p class="sync" id="sync">${esc(syncText())}</p>
       <div class="tally">
         <div><span class="tn new">${fmtNum(k.newShow)}</span><span class="tl">New today</span></div>
         <div><span class="tn lrn">${fmtNum(k.lrn)}</span><span class="tl">Learning</span></div>
@@ -3341,12 +3345,12 @@ function copyExport() {
   else legacy();
 }
 let toastTimer = 0;
-function toast(msg) {
+function toast(msg, ms) {
   const t = $('#toast');
   t.textContent = msg;
   t.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+  toastTimer = setTimeout(() => t.classList.remove('show'), ms || 2400);
 }
 const toasted = new Set();
 function toastOnce(k, msg) { if (toasted.has(k)) return; toasted.add(k); toast(msg); }
@@ -3621,7 +3625,7 @@ const ACT = {
   'sheet-submit': () => submitPrompt(),
   'copy-export': () => copyExport(),
   'gh-connect': () => ghConnect(),
-  'gh-sync': () => ghSync(),
+  'gh-sync': () => ghSync(true),
   'gh-disconnect': () => confirmSheet({ title: 'Disconnect this device from GitHub?', message: 'Your cards stay on this device and in your GitHub repository. Connect again any time with a token.', confirm: 'Disconnect', onConfirm: () => { gh.cfg = null; gh.sha = null; gh.status = 'off'; ghSaveCfg(); render(); toast('Disconnected from GitHub'); } }),
   'file-pick': () => filePick(),
   'file-allow': () => fileAllow(),

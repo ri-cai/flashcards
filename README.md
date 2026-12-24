@@ -70,13 +70,13 @@ Do this once on your phone and once on your computer.
 
 ## Writing cards
 
-- **Maths keys:** while adding or editing a card, tap **∑ Keys** for buttons with fractions, powers, roots, Σ, ∫, Greek letters, symbols and stats such as E[ ], Var( ) and N(μ,σ²). Each key goes where your cursor is and wraps itself in `$…$` when needed. **next ›** jumps to the next box, for example from a fraction's top to its bottom, and then out of the formula.
+- **Maths keys:** while adding or editing a card, tap **∑ Keys**. Nine tabs cover Build (fractions, powers, brackets, norms, accents, piecewise cases, multi-line working), Calculus, Matrices, Greek, Symbols, Sets & logic, Probability, Statistics and Finance (payoffs, discounting, annuities, Black–Scholes, Itô, ℚ, filtrations). Each key goes where your cursor is and wraps itself in `$…$` when needed; matrices and other big structures go on their own line. **next ›** jumps to the next box, cell by cell through a matrix, and then out of the formula.
 - **Pictures:** tap **Picture** to take a photo or choose one. On a computer you can also paste a screenshot straight into a card. Pictures are shrunk to a sensible size and synced to an `images` folder in `flashcards-data`, so your other devices download them when they need them.
 
 ## Good to know
 
 - **Adding, editing or deleting** a card on any device changes it everywhere at the next sync.
-- **Getting deleted cards back:** **Settings › Sync with GitHub › Bring back deleted cards**, pick a time from before they went missing, then tap **Bring them back**. They return with their progress, and nothing else changes.
+- **Getting deleted cards back:** **Settings › Recently deleted** lists the cards you deleted in the last 30 days, grouped by when you deleted them. Tick the ones you want and tap **Bring back**. They return with their progress, and nothing else changes. For something deleted longer ago, tap **Look in older versions on GitHub** on that page, pick a time, and tick the cards you want from that version.
 - **Clearing your browser's data or deleting the home-screen icon** only removes that device's copy. Connect GitHub again and everything comes back.
 - **Lost or replaced the token?** Make a new one (step 4B), then **Settings › Sync with GitHub › Disconnect this device**, and connect with the new token. Your cards stay where they are.
 - **Keep the token private.** Anyone who has it can read and change your cards.

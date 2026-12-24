@@ -1,4 +1,4 @@
-// Keeps Flashcards working offline. App files are fetched fresh whenever you're online, so updates arrive;
+// Keeps Flashcards working offline. App files are checked for updates every time you open it online;
 // fonts and the math renderer are kept after their first download. Sync traffic always goes straight to GitHub.
 const CACHE = 'flashcards-v1';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './apple-touch-icon.png', './icon-192.png', './icon-512.png'];
@@ -21,7 +21,7 @@ self.addEventListener('fetch', e => {
     return res;
   };
   if (url.origin === self.location.origin) {
-    e.respondWith(fetch(req).then(keep).catch(() =>
+    e.respondWith(fetch(req, { cache: 'no-cache' }).then(keep).catch(() =>
       caches.match(req, { ignoreSearch: true }).then(hit => hit || caches.match('./index.html'))));
     return;
   }

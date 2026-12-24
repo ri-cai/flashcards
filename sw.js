@@ -1,6 +1,7 @@
 // Keeps Flashcards working offline. App files are checked for updates every time you open it online;
 // fonts and the math renderer are kept after their first download. Sync traffic always goes straight to GitHub.
 const CACHE = 'flashcards-v1';
+const OWN = /^flashcards-/;
 const SHELL = ['./', './index.html', './manifest.webmanifest', './apple-touch-icon.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -8,7 +9,8 @@ self.addEventListener('install', e => {
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+    // Only this app's own old copies: the other apps on ri-cai.github.io keep theirs.
+    .then(keys => Promise.all(keys.filter(k => k !== CACHE && OWN.test(k)).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {

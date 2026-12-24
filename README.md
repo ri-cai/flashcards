@@ -70,7 +70,7 @@ Do this once on your phone and once on your computer.
 
 ## Writing cards
 
-- **Maths keys:** while adding or editing a card, tap **∑ Keys**. Nine tabs cover Build (fractions, powers, brackets, norms, accents, piecewise cases, multi-line working), Calculus, Matrices, Greek, Symbols, Sets & logic, Probability, Statistics and Finance (payoffs, discounting, annuities, Black–Scholes, Itô, ℚ, filtrations). Each key goes where your cursor is and wraps itself in `$…$` when needed; matrices and other big structures go on their own line. **next ›** jumps to the next box, cell by cell through a matrix, and then out of the formula.
+- **Maths keys:** while adding or editing a card, tap **∑ Keys**. The tabs are **Basics** (fractions, powers, roots, brackets, x̄, x̂, everyday symbols, cases and multi-line working), **Greek**, **Calculus**, **Stats** and **Extra**. Extra holds everything else in sections you scroll through: matrices, more symbols, more brackets and accents, sets and logic, analysis and optimisation (sup, inf, max, argmax…), more probability, more statistics and finance. To give a group its own tab, tick it in **Settings › Maths keys**; the choice syncs to your other devices. Each key goes where your cursor is and wraps itself in `$…$` when needed, and matrices and other big structures go on their own line. **next ›** jumps to the next box, cell by cell through a matrix, and then out of the formula.
 - **Pictures:** tap **Picture** to take a photo or choose one. On a computer you can also paste a screenshot straight into a card. Pictures are shrunk to a sensible size and synced to an `images` folder in `flashcards-data`, so your other devices download them when they need them.
 
 ## Good to know

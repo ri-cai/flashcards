@@ -68,14 +68,19 @@ Do this once on your phone and once on your computer.
 - If both devices changed something, the changes are combined card by card. The newest answer wins for progress, and the newest edit wins for text.
 - With no internet you can still study. It syncs the next time you're online.
 
+## Writing cards
+
+- **Maths keys:** while adding or editing a card, tap **∑ Keys** for buttons with fractions, powers, roots, Σ, ∫, Greek letters, symbols and stats such as E[ ], Var( ) and N(μ,σ²). Each key goes where your cursor is and wraps itself in `$…$` when needed. **next ›** jumps to the next box, for example from a fraction's top to its bottom, and then out of the formula.
+- **Pictures:** tap **Picture** to take a photo or choose one. On a computer you can also paste a screenshot straight into a card. Pictures are shrunk to a sensible size and synced to an `images` folder in `flashcards-data`, so your other devices download them when they need them.
+
 ## Good to know
 
 - **Adding, editing or deleting** a card on any device changes it everywhere at the next sync.
-- **Getting deleted cards back** (easiest on a computer): on GitHub, open `flashcards-data`, click `cards.json`, then **History**. Open a version from before the deletion, view `cards.json` and click **Raw**, then save the page as `cards.json`. In the app, use **Import › Choose a file › Restore backup**. Restoring only adds cards back and never removes anything.
+- **Getting deleted cards back:** **Settings › Sync with GitHub › Bring back deleted cards**, pick a time from before they went missing, then tap **Bring them back**. They return with their progress, and nothing else changes.
 - **Clearing your browser's data or deleting the home-screen icon** only removes that device's copy. Connect GitHub again and everything comes back.
 - **Lost or replaced the token?** Make a new one (step 4B), then **Settings › Sync with GitHub › Disconnect this device**, and connect with the new token. Your cards stay where they are.
 - **Keep the token private.** Anyone who has it can read and change your cards.
 - **Token stopped working after a long break?** GitHub removes tokens that go a whole year unused. Make a new one.
 - **Copy on your computer** (Chrome or Edge): **Settings › Copy on this computer › Choose a file**, for example in Documents or OneDrive. The app keeps that file up to date.
-- **Backups**: **Settings › Export a backup** any time. On iPhone, choose **Save to Files** to pick the folder.
-- **Updating the app later**: in the `flashcards` repository, click **Add file › Upload files**, drop in the new `index.html`, and click **Commit changes**. Your cards aren't touched.
+- **Backups**: **Settings › Export a backup** any time. On iPhone, choose **Save to Files** to pick the folder. Backups hold your cards and progress; pictures stay in your GitHub repository.
+- **Updating the app later**: in your app's repository, click **Add file › Upload files**, drop in the new `index.html`, and click **Commit changes**. It replaces the old one, and your cards aren't touched. On iPhone, close and reopen the app to get the new version.

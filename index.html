@@ -278,6 +278,20 @@ select {
   .note-row.selectable .nm { grid-column: 4; grid-row: 1; }
 }
 .empty-note { color: var(--ink-3); margin: 24px 4px; }
+.tool.on { border-color: var(--primary); color: var(--ink); background: var(--line-soft); }
+.mathpad { display: grid; gap: 8px; margin-top: -2px; padding: 8px; border-radius: 12px; background: var(--line-soft); }
+.mp-tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.mp-tab { flex: none; min-height: 34px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: var(--ink-2); font: 600 14px var(--ui); }
+.mp-tab.on { background: var(--card); color: var(--ink); box-shadow: 0 1px 2px rgba(0, 0, 0, .16); }
+.mp-keys { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.mp-key { min-height: 44px; padding: 0 2px; border: 1px solid var(--line); border-radius: 9px; background: var(--card); color: var(--ink); font: 400 19px/1 var(--serif); touch-action: manipulation; }
+.mp-key:active { background: var(--line-soft); }
+.mp-key.sm { font-size: 15px; }
+.mp-key.wide { grid-column: span 2; font: 600 14px var(--ui); color: var(--ink-2); }
+@media (min-width: 700px) { .mp-keys { grid-template-columns: repeat(10, minmax(0, 1fr)); } }
+.card-img { display: block; max-width: 100%; max-height: 46vh; margin: 10px auto; border-radius: 6px; }
+.mini .card-img { max-height: 200px; }
+.img-missing { display: block; margin: 10px 0; padding: 14px; border-radius: 8px; background: var(--line-soft); color: var(--ink-3); font: 500 14px/1.4 var(--ui); text-align: center; }
 
 /* settings + stats */
 .group { margin-top: 26px; }
@@ -1325,11 +1339,11 @@ function b64decode(b64) {
 // Same data always gives the same text, so an unchanged file is never saved again.
 function stable(v) {
   if (Array.isArray(v)) return '[' + v.map(stable).join(',') + ']';
-  if (isObj(v)) return '{' + Object.keys(v).filter(k => v[k] !== undefined).sort().map(k => JSON.stringify(k) + ':' + stable(v[k])).join(',') + '}';
+  if (isObj(v)) return '{' + Object.keys(v).filter(k => v[k] !== undefined && v[k] !== null).sort().map(k => JSON.stringify(k) + ':' + stable(v[k])).join(',') + '}';
   return JSON.stringify(v === undefined ? null : v);
 }
-async function ghGet() {
-  const res = await ghFetch('GET', ghFilePath());
+async function ghGet(ref) {
+  const res = await ghFetch('GET', ghFilePath() + (ref ? '?ref=' + encodeURIComponent(ref) : ''));
   if (res.status === 404) return { exists: false };
   if (!res.ok) throw await ghError(res);
   const j = await res.json();
@@ -1445,6 +1459,7 @@ async function ghSync() {
   clearTimeout(gh.timer);
   ghPaint('syncing');
   try {
+    await imgUploadPending();
     let done = false;
     for (let attempt = 0; attempt < 4 && !done; attempt++) {
       const remote = await ghGet();
@@ -1525,7 +1540,7 @@ function ghSettingsHtml() {
   if (ghReady()) {
     return `<section class="group"><h2>Sync with GitHub</h2>
       <p class="lede">Connected to ${esc(gh.cfg.owner + '/' + gh.cfg.repo)}. <span id="gh-status">${esc(ghStatusText())}</span></p>
-      <div class="stack"><button class="btn primary" data-act="gh-sync">Sync now</button><button class="btn" data-act="gh-disconnect">Disconnect this device</button></div></section>`;
+      <div class="stack"><button class="btn primary" data-act="gh-sync">Sync now</button><button class="btn" data-act="gh-restore">Bring back deleted cards</button><button class="btn" data-act="gh-disconnect">Disconnect this device</button></div></section>`;
   }
   return `<section class="group"><h2>Sync with GitHub</h2>
     <p class="lede">Keep your cards in a private GitHub repository so your phone and computer stay in sync. The setup guide shows how to get these two things.</p>
@@ -1628,6 +1643,310 @@ function fileSettingsHtml() {
     <div class="stack">${fileCopy.state === 'paused' ? '<button class="btn primary" data-act="file-allow">Allow saving to the file</button>' : ''}<button class="btn" data-act="file-pick">${fileCopy.handle ? 'Choose a different file' : 'Choose a file'}</button>${fileCopy.handle ? '<button class="btn ghost" data-act="file-stop">Stop saving to the file</button>' : ''}</div></section>`;
 }
 
+/* ---------- maths keys for writing formulas ---------- */
+// ¶ marks where the cursor goes after a key is pressed.
+const MATH_TABS = [['build', 'Build'], ['greek', 'Greek'], ['symbols', 'Symbols'], ['stats', 'Stats']];
+const MATH_KEYS = {
+  build: [['a⁄b', '\\frac{¶}{}'], ['xⁿ', '^{¶}'], ['xₙ', '_{¶}'], ['√', '\\sqrt{¶}'], ['ⁿ√', '\\sqrt[¶]{}'], ['( )', '\\left(¶\\right)'],
+    ['[ ]', '\\left[¶\\right]'], ['| |', '\\left|¶\\right|'], ['x̄', '\\bar{¶}'], ['x̂', '\\hat{¶}'], ['eˣ', 'e^{¶}'], ['ⁿCₖ', '\\binom{¶}{}'],
+    ['Σ', '\\sum_{¶}^{}'], ['∏', '\\prod_{¶}^{}'], ['∫', '\\int_{¶}^{}'], ['lim', '\\lim_{¶ \\to }'], ['d⁄dx', '\\frac{d}{d¶}'], ['∂', '\\partial ']],
+  greek: [['α', '\\alpha '], ['β', '\\beta '], ['γ', '\\gamma '], ['δ', '\\delta '], ['ε', '\\epsilon '], ['θ', '\\theta '], ['λ', '\\lambda '], ['μ', '\\mu '],
+    ['π', '\\pi '], ['ρ', '\\rho '], ['σ', '\\sigma '], ['τ', '\\tau '], ['φ', '\\phi '], ['χ', '\\chi '], ['ψ', '\\psi '], ['ω', '\\omega '],
+    ['Γ', '\\Gamma '], ['Δ', '\\Delta '], ['Λ', '\\Lambda '], ['Σ', '\\Sigma '], ['Φ', '\\Phi '], ['Ω', '\\Omega ']],
+  symbols: [['×', '\\times '], ['÷', '\\div '], ['±', '\\pm '], ['·', '\\cdot '], ['≤', '\\le '], ['≥', '\\ge '], ['≠', '\\ne '], ['≈', '\\approx '],
+    ['∝', '\\propto '], ['∞', '\\infty '], ['→', '\\to '], ['⇒', '\\Rightarrow '], ['⇔', '\\iff '], ['∈', '\\in '], ['∀', '\\forall '], ['∃', '\\exists '],
+    ['∼', '\\sim '], ['′', "'"]],
+  stats: [['E[ ]', 'E[¶]'], ['Var', '\\mathrm{Var}(¶)'], ['Cov', '\\mathrm{Cov}(¶, )'], ['P( )', 'P(¶)'], ['given', ' \\mid '], ['N(μ,σ²)', 'N(\\mu, \\sigma^2)'],
+    ['ln', '\\ln '], ['log', '\\log '], ['exp', '\\exp(¶)'], ['max', '\\max '], ['min', '\\min '], ['σ²', '\\sigma^2'],
+    ['x̄', '\\bar{x}'], ['Σxᵢ', '\\sum_{i=1}^{n} x_i'], ['iid', '\\overset{iid}{\\sim} '], ['ρ', '\\rho ']],
+};
+try { ui.mathPad = localStorage.getItem('fc-mathpad') === '1'; ui.mathTab = localStorage.getItem('fc-mathtab') || 'build'; } catch (e) { ui.mathPad = false; ui.mathTab = 'build'; }
+if (!MATH_KEYS[ui.mathTab]) ui.mathTab = 'build';
+function mathPadHtml() {
+  const keys = MATH_KEYS[ui.mathTab] || MATH_KEYS.build;
+  return `<div class="mathpad" role="group" aria-label="Maths keys">
+    <div class="mp-tabs" role="tablist">${MATH_TABS.map(([id, label]) => `<button type="button" tabindex="-1" role="tab" aria-selected="${ui.mathTab === id}" class="mp-tab${ui.mathTab === id ? ' on' : ''}" data-act="mathpad-tab" data-t="${id}">${label}</button>`).join('')}</div>
+    <div class="mp-keys">${keys.map(([label, tex], i) => `<button type="button" tabindex="-1" class="mp-key${[...label].length > 4 ? ' sm' : ''}" data-act="mathkey" data-k="${i}" title="${esc(tex.replace('¶', ''))}">${esc(label)}</button>`).join('')}<button type="button" tabindex="-1" class="mp-key wide" data-act="mathnext" title="Jump to the next box">next ›</button></div>
+  </div>`;
+}
+function mathPadToggle() {
+  ui.mathPad = !ui.mathPad;
+  try { localStorage.setItem('fc-mathpad', ui.mathPad ? '1' : '0'); } catch (e) { /* not saved */ }
+  render();
+  const field = ui.lastField === 'b' ? 'b' : 'f', ta = $(`textarea[data-bind="${field}"]`, app);
+  if (ta && ui.mathPad && !isTouch()) ta.focus();
+}
+function mathPadTab(id) {
+  if (!MATH_KEYS[id]) return;
+  ui.mathTab = id;
+  try { localStorage.setItem('fc-mathtab', id); } catch (e) { /* not saved */ }
+  const pad = $('.mathpad', app);
+  if (pad) pad.outerHTML = mathPadHtml();
+}
+function insideMath(text, pos) {
+  let inl = false, disp = false;
+  for (let i = 0; i < pos; i++) {
+    const ch = text[i];
+    if (ch === '\\') { i++; continue; }
+    if (ch === '$') {
+      if (text[i + 1] === '$') { if (!inl) disp = !disp; i++; }
+      else if (!disp) inl = !inl;
+    }
+  }
+  return inl || disp;
+}
+function editorField() {
+  const field = ui.lastField === 'b' ? 'b' : 'f', ta = $(`textarea[data-bind="${field}"]`, app);
+  if (!ta || !draft()) return null;
+  const v = ta.value, sel = ui.sel && ui.sel.field === field ? ui.sel : { start: v.length, end: v.length };
+  const start = Math.min(sel.start, v.length), end = Math.min(Math.max(sel.end, start), v.length);
+  return { field, ta, v, start, end };
+}
+function editorSet(ed, value, caret) {
+  const d = draft();
+  ed.ta.value = value;
+  d[ed.field] = value;
+  ed.ta.focus();
+  try { ed.ta.setSelectionRange(caret, caret); } catch (e) { /* hidden field */ }
+  ui.sel = { field: ed.field, start: caret, end: caret };
+  ui.lastField = ed.field;
+  autoGrow(ed.ta);
+  liveForm();
+}
+function mathKey(i) {
+  const ed = editorField(), key = (MATH_KEYS[ui.mathTab] || [])[i];
+  if (!ed || !key) return;
+  let snippet = key[1];
+  if (snippet.indexOf('¶') < 0) snippet += '¶';
+  snippet = snippet.replace('¶', ed.v.slice(ed.start, ed.end) + '¶');   // selected text goes in the first box
+  if (!insideMath(ed.v, ed.start)) {
+    snippet = '$' + snippet + '$';
+    if (ed.v[ed.start - 1] === '$') snippet = ' ' + snippet;   // keep "$a$ $b$" from turning into "$$"
+    if (ed.v[ed.end] === '$') snippet += ' ';
+  }
+  const caret = ed.start + snippet.indexOf('¶');
+  editorSet(ed, ed.v.slice(0, ed.start) + snippet.replace('¶', '') + ed.v.slice(ed.end), caret);
+}
+// Jump out of the box you're typing in: into the next box if there is one, otherwise past it.
+function mathNext() {
+  const ed = editorField();
+  if (!ed) return;
+  const v = ed.v, m = /[}\])]/.exec(v.slice(ed.end));
+  let caret;
+  if (m) {
+    let j = ed.end + m.index + 1;
+    if (v[j] === '^' || v[j] === '_') j++;
+    caret = v[j] === '{' || v[j] === '[' ? j + 1 : ed.end + m.index + 1;
+  } else {
+    const dollar = v.indexOf('$', ed.end);
+    caret = dollar >= 0 ? dollar + 1 : v.length;
+  }
+  editorSet(ed, v, caret);
+}
+
+/* ---------- pictures on cards ---------- */
+const IMG_RE = /\[\[img:([A-Za-z0-9_-]{4,40})\]\]/g;
+const imgUrls = new Map(), imgLoading = new Map();
+function imgDb() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open('flashcards-images', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('img');
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+async function imgTx(mode, fn) {
+  const db = await imgDb();
+  return new Promise((res, rej) => {
+    const tx = db.transaction('img', mode), req = fn(tx.objectStore('img'));
+    tx.oncomplete = () => res(req && req.result);
+    tx.onerror = () => rej(tx.error);
+  });
+}
+const imgGet = id => imgTx('readonly', st => st.get(id));
+const imgPut = (id, rec) => imgTx('readwrite', st => st.put(rec, id));
+const imgKeys = () => imgTx('readonly', st => st.getAllKeys());
+function bytesToB64(buf) {
+  const bytes = new Uint8Array(buf);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+function b64ToBytes(b64) {
+  const bin = atob(String(b64 || '').replace(/\s/g, ''));
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+// Photos are shrunk to at most 1400 px on the longest side, so they stay small to store and sync.
+async function shrinkImage(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+    const sc = Math.min(1, 1400 / Math.max(img.naturalWidth, img.naturalHeight));
+    const w = Math.max(1, Math.round(img.naturalWidth * sc)), h = Math.max(1, Math.round(img.naturalHeight * sc));
+    const cv = document.createElement('canvas');
+    cv.width = w; cv.height = h;
+    const g = cv.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, w, h);
+    g.drawImage(img, 0, 0, w, h);
+    return await new Promise((res, rej) => cv.toBlob(b => (b ? res(b) : rej(new Error('encode'))), 'image/jpeg', 0.84));
+  } finally { URL.revokeObjectURL(url); }
+}
+function insertBlock(text) {
+  const ed = editorField();
+  if (!ed) return;
+  const pre = ed.start > 0 && ed.v[ed.start - 1] !== '\n' ? '\n' : '', post = ed.end < ed.v.length && ed.v[ed.end] !== '\n' ? '\n' : '';
+  const ins = pre + text + post;
+  editorSet(ed, ed.v.slice(0, ed.start) + ins + ed.v.slice(ed.end), ed.start + ins.length);
+}
+async function addPicture(file) {
+  if (!draft() || !file || !/^image\//.test(file.type || '')) { if (file) toast('That file isn’t a picture.'); return; }
+  try {
+    const blob = await shrinkImage(file);
+    const id = 'i' + newId();
+    await imgPut(id, { buf: await blob.arrayBuffer(), type: 'image/jpeg', up: false, t: Date.now() });
+    imgUrls.set(id, URL.createObjectURL(blob));
+    insertBlock('[[img:' + id + ']]');
+  } catch (e) { toast('Couldn’t add that picture. Try a JPEG or PNG.'); }
+}
+const picInput = document.createElement('input');
+picInput.type = 'file'; picInput.accept = 'image/*'; picInput.hidden = true;
+picInput.addEventListener('change', () => { const f = picInput.files && picInput.files[0]; picInput.value = ''; if (f) addPicture(f); });
+document.body.appendChild(picInput);
+function pickPicture() {
+  const ta = $(`textarea[data-bind="${ui.lastField === 'b' ? 'b' : 'f'}"]`, app);
+  if (ta && !(ui.sel && ui.sel.field === ta.dataset.bind)) ui.sel = { field: ta.dataset.bind, start: ta.value.length, end: ta.value.length };
+  picInput.click();
+}
+// Paste a screenshot straight into a card on a computer.
+document.addEventListener('paste', e => {
+  const t = e.target;
+  if (!(t && t.matches && t.matches('textarea[data-bind="f"], textarea[data-bind="b"]'))) return;
+  const f = Array.from((e.clipboardData && e.clipboardData.files) || []).find(x => /^image\//.test(x.type));
+  if (!f) return;
+  e.preventDefault();
+  ui.lastField = t.dataset.bind;
+  ui.sel = { field: t.dataset.bind, start: t.selectionStart, end: t.selectionEnd };
+  addPicture(f);
+});
+async function imgDownload(id) {
+  if (!ghReady()) return null;
+  try {
+    const res = await ghFetch('GET', ghRepoPath() + '/contents/images/' + encodeURIComponent(id) + '.jpg');
+    if (!res.ok) return null;
+    const j = await res.json();
+    let b64 = j.encoding === 'base64' ? j.content : '';
+    if (!b64) {
+      const r2 = await ghFetch('GET', ghRepoPath() + '/git/blobs/' + j.sha);
+      if (!r2.ok) return null;
+      b64 = (await r2.json()).content;
+    }
+    const rec = { buf: b64ToBytes(b64).buffer, type: 'image/jpeg', up: true, t: Date.now() };
+    await imgPut(id, rec);
+    return rec;
+  } catch (e) { return null; }
+}
+async function imgUrlFor(id) {
+  if (imgUrls.has(id)) return imgUrls.get(id);
+  let rec = null;
+  try { rec = await imgGet(id); } catch (e) { rec = null; }
+  if (!rec) rec = await imgDownload(id);
+  if (!rec) return null;
+  const url = URL.createObjectURL(new Blob([rec.buf], { type: rec.type || 'image/jpeg' }));
+  imgUrls.set(id, url);
+  return url;
+}
+async function loadImages(root) {
+  if (!root) return;
+  const els = Array.from(root.querySelectorAll('img[data-img]:not([src])'));
+  await Promise.all(els.map(async el => {
+    const id = el.dataset.img;
+    if (!imgLoading.has(id)) imgLoading.set(id, imgUrlFor(id).finally(() => imgLoading.delete(id)));
+    const url = await imgLoading.get(id);
+    if (!el.isConnected) return;
+    if (url) { el.src = url; try { await el.decode(); } catch (e) { /* shown when ready */ } }
+    else {
+      const miss = document.createElement('span');
+      miss.className = 'img-missing';
+      miss.textContent = ghReady() ? 'This picture isn’t on GitHub yet. Sync on the device that added it.' : 'This picture is on another device. Connect GitHub to get it.';
+      el.replaceWith(miss);
+    }
+  }));
+}
+function usedImageIds() {
+  const s = new Set();
+  for (const rec of state.index.values()) {
+    const t = (rec.note.f || '') + '\n' + (rec.note.b || '');
+    for (const m of t.matchAll(IMG_RE)) s.add(m[1]);
+  }
+  return s;
+}
+// Pictures go up as their own files in an images folder, before the cards that use them.
+async function imgUploadPending() {
+  if (!ghReady()) return;
+  let keys;
+  try { keys = await imgKeys(); } catch (e) { return; }
+  const used = usedImageIds();
+  for (const id of keys) {
+    if (!used.has(id)) continue;
+    const rec = await imgGet(id);
+    if (!rec || rec.up) continue;
+    const res = await ghFetch('PUT', ghRepoPath() + '/contents/images/' + encodeURIComponent(id) + '.jpg', { message: 'Add picture', content: bytesToB64(rec.buf) });
+    if (res.ok || res.status === 422) { rec.up = true; await imgPut(id, rec); }   // 422: it's already there
+    else throw await ghError(res);
+  }
+}
+
+/* ---------- bring back cards from an earlier version on GitHub ---------- */
+const whenText = d => new Date(d).toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+async function ghRestoreMenu() {
+  if (!ghReady()) return;
+  toast('Loading earlier versions…');
+  let list;
+  try {
+    const res = await ghFetch('GET', ghRepoPath() + '/commits?path=' + encodeURIComponent(gh.cfg.path || 'cards.json') + '&per_page=30');
+    if (!res.ok) throw await ghError(res);
+    list = (await res.json()).map(c => ({ sha: c.sha, date: c.commit && ((c.commit.committer && c.commit.committer.date) || (c.commit.author && c.commit.author.date)) })).filter(v => v.sha && v.date);
+  } catch (e) { toast(ghErrorText(e)); return; }
+  if (list.length < 2) { toast('There are no earlier versions yet.'); return; }
+  actionSheet('Pick a version from before the cards went missing', list.slice(1, 21).map(v => ({ label: whenText(v.date), fn: () => ghRestoreFrom(v) })));
+}
+async function ghRestoreFrom(v) {
+  let data;
+  try { const r = await ghGet(v.sha); data = r.exists ? r.data : null; } catch (e) { toast(ghErrorText(e)); return; }
+  if (!isObj(data) || !isObj(data.notes)) { toast('That version couldn’t be read.'); return; }
+  const missing = Object.entries(data.notes).filter(([nid, n]) => isObj(n) && !n.del && !state.index.has(nid) && /^[A-Za-z0-9_-]{1,80}$/.test(nid));
+  if (!missing.length) { toast('Every card in that version is already here.'); return; }
+  const count = missing.reduce((a, [, n]) => a + Object.values(n.cards || {}).filter(c => isObj(c) && !c.del).length, 0);
+  confirmSheet({
+    title: `Bring back ${count} ${plural(count, 'card')}?`,
+    message: `They’re in the version from ${whenText(v.date)} but not here now. They come back with their progress, and nothing you have now changes.`,
+    confirm: 'Bring them back',
+    danger: false,
+    onConfirm: () => {
+      const oldDecks = isObj(data.profile) && isObj(data.profile.decks) ? data.profile.decks : {}, now = Date.now();
+      let spare = null;
+      for (const [nid, n] of missing) {
+        const note = clone(n);
+        note.m = now; note.del = null;
+        const live = deckById(note.dk);
+        if (!live) {
+          const od = oldDecks[note.dk];
+          if (od && typeof od.name === 'string' && !od.del) mutProfile({ decks: { [note.dk]: { name: od.name, c: od.c || now, m: now, del: null } } });
+          else { spare = spare || createDeck('Restored cards'); note.dk = spare; }
+        }
+        for (const o of Object.keys(note.cards || {})) if (!isObj(note.cards[o]) || note.cards[o].del) delete note.cards[o];
+        insertNote(nid, note);
+      }
+      rebuildIndex();
+      render();
+      toast(`Brought back ${count} ${plural(count, 'card')}`);
+      ghSchedule(800);
+    },
+  });
+}
+
 /* ---------- start up ---------- */
 async function boot() {
   bindEvents();
@@ -1681,8 +2000,8 @@ function cardFaces(n, ord) {
   if (n.k === 'r' && o === 1) return { q: n.b || '', qa: n.b || '', a: n.f || '' };
   return { q: n.f || '', qa: n.f || '', a: n.b || '' };
 }
-const plainText = t => String(t || '').replace(CLOZE_RE, (a, n, ans) => ans).replace(/[\uE000-\uE003]/g, '').replace(/\*\*/g, '');
-function isShort(t) { const s = String(t || ''); return plainText(s).trim().length <= 60 && !/\n/.test(s) && !/\$\$|\\\[/.test(s); }
+const plainText = t => String(t || '').replace(/\[\[img:[A-Za-z0-9_-]+\]\]/g, '[picture]').replace(CLOZE_RE, (a, n, ans) => ans).replace(/[\uE000-\uE003]/g, '').replace(/\*\*/g, '');
+function isShort(t) { const s = String(t || ''); return !/\[\[img:/.test(s) && plainText(s).trim().length <= 60 && !/\n/.test(s) && !/\$\$|\\\[/.test(s); }
 const snippet = t => plainText(t).replace(/\s+/g, ' ').trim().slice(0, 160);
 const normFront = t => plainText(t).replace(/\s+/g, ' ').trim().toLowerCase();
 
@@ -1722,6 +2041,7 @@ function inlineHtml(s) {
   let h = esc(s);
   h = h.replace(/\*\*([^\n]+?)\*\*/g, '<strong>$1</strong>');
   h = h.replace(/[\uE000\uE002]/g, '<span class="cz">').replace(/[\uE001\uE003]/g, '</span>');
+  h = h.replace(IMG_RE, '<img class="card-img" data-img="$1" alt="Picture">');
   return h.replace(/\n/g, '<br>');
 }
 function rich(text) {
@@ -2259,7 +2579,7 @@ function formHtml(d, side = '') {
     <div class="seg" role="radiogroup" aria-label="Card type">${kinds}</div>
     <p class="hint" id="kind-hint">${esc(kindHint(d))}</p>
     <label class="fld"><span class="lbl">${isC ? 'Text' : 'Front'}</span><textarea data-bind="f" rows="3" maxlength="20000" placeholder="${isC ? 'The capital of Peru is {{c1::Lima}}.' : 'Question'}">${esc(d.f)}</textarea></label>
-    <div class="tools" role="toolbar" aria-label="Formatting">${isC ? `<button type="button" class="tool" tabindex="-1" data-act="wrap" data-w="cloze" title="Cloze (${ALT}+C)">[…] Cloze</button>` : ''}<button type="button" class="tool" tabindex="-1" data-act="wrap" data-w="bold" aria-label="Bold" title="Bold (${MOD}+B)"><b>B</b></button><button type="button" class="tool" tabindex="-1" data-act="wrap" data-w="math" title="Math (${ALT}+M)">$x$ Math</button></div>
+    <div class="tools" role="toolbar" aria-label="Formatting">${isC ? `<button type="button" class="tool" tabindex="-1" data-act="wrap" data-w="cloze" title="Cloze (${ALT}+C)">[…] Cloze</button>` : ''}<button type="button" class="tool" tabindex="-1" data-act="wrap" data-w="bold" aria-label="Bold" title="Bold (${MOD}+B)"><b>B</b></button><button type="button" class="tool" tabindex="-1" data-act="wrap" data-w="math" title="Math (${ALT}+M)">$x$ Math</button><button type="button" class="tool${ui.mathPad ? ' on' : ''}" tabindex="-1" data-act="mathpad-toggle" aria-pressed="${ui.mathPad}" aria-label="Maths keys" title="Maths keys">∑ Keys</button><button type="button" class="tool" tabindex="-1" data-act="pic-add">Picture</button></div>${ui.mathPad ? mathPadHtml() : ''}
     <p class="msg err" id="msg-f"></p><p class="msg" id="msg-dup"></p>
     <label class="fld"><span class="lbl">${isC ? 'Extra (optional)' : 'Back'}</span><textarea data-bind="b" rows="3" maxlength="20000" placeholder="${isC ? 'Shown with the answer' : 'Answer'}">${esc(d.b)}</textarea></label>
   </div><aside class="editor-side"><span class="lbl">Preview</span><div class="mini" id="preview" data-math${pv ? '' : ' hidden'}>${pv}</div><p class="hint" id="pv-empty"${pv ? ' hidden' : ''}>Your card will show up here.</p>${side}</aside></div>`;
@@ -2635,6 +2955,7 @@ function scheduleFit(card) {
   (async () => {
     try {
       await typeset(card);
+      await loadImages(card);
       // Formulas use a small font of their own for spacing; measure only once it has loaded.
       void card.offsetHeight;
       if (document.fonts && document.fonts.status === 'loading') await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1200))]);
@@ -2689,7 +3010,7 @@ function fitCard(card, cached) {
 }
 function afterRender() {
   $$('textarea[data-bind]', app).forEach(autoGrow);
-  $$('[data-math]', app).forEach(el => { typeset(el); });
+  $$('[data-math]', app).forEach(el => { typeset(el); loadImages(el); });
   if (ui.focusField) {
     const t = $(`[data-bind="${ui.focusField}"]`, app);
     ui.focusField = null;
@@ -2905,7 +3226,7 @@ function liveForm() {
     const d = draft();
     if (!d) return;
     const pv = previewHtml(d), box = $('#preview'), empty = $('#pv-empty');
-    if (box) { box.innerHTML = pv; box.hidden = !pv; typeset(box); }
+    if (box) { box.innerHTML = pv; box.hidden = !pv; typeset(box); loadImages(box); }
     if (empty) empty.hidden = !!pv;
     const hint = $('#kind-hint');
     if (hint) hint.textContent = kindHint(d);
@@ -3074,6 +3395,12 @@ const ACT = {
   'file-pick': () => filePick(),
   'file-allow': () => fileAllow(),
   'file-stop': () => fileStop(),
+  'mathpad-toggle': () => mathPadToggle(),
+  'mathpad-tab': el => mathPadTab(el.dataset.t),
+  'mathkey': el => mathKey(+el.dataset.k),
+  'mathnext': () => mathNext(),
+  'pic-add': () => pickPicture(),
+  'gh-restore': () => ghRestoreMenu(),
 };
 
 /* ---------- keyboard ---------- */

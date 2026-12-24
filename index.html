@@ -1,0 +1,3214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Flashcards</title>
+<meta name="theme-color" content="#DDDDD9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#161617" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Flashcards">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<style>
+:root {
+  --desk: #DDDDD9; --card: #ECECE8; --field: #F3F3F0;
+  --ink: #222221; --ink-2: #51514F; --ink-3: #626260;
+  --line: rgba(0, 0, 0, .12); --line-soft: rgba(0, 0, 0, .055);
+  --blue: #3D5A80; --on-blue: #F4F4F2;
+  --primary: #3B4656; --on-primary: #F4F4F2;
+  --rule-red: #C2555B; --rule-blue: #D2D8DF;
+  --new: #4C5F84; --lrn: #9A4A47; --due: #406647;
+  --again: #9A4A47; --again-bg: #E9DEDD;
+  --hard: #735A2F; --hard-bg: #E9E3D7;
+  --good: #406647; --good-bg: #DCE5DE;
+  --easy: #4C5F84; --easy-bg: #DDE1E9;
+  --toast-bg: #2C2C2B; --toast-fg: #ECECE8;
+  --scrim: rgba(0, 0, 0, .38);
+  --shadow-card: 0 1px 1px rgba(0, 0, 0, .06), 0 14px 30px -20px rgba(0, 0, 0, .35);
+  --ui: "Bricolage Grotesque", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --serif: "Literata", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  color-scheme: light;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --desk: #161617; --card: #222224; --field: #222224;
+    --ink: #D6D6D3; --ink-2: #A2A29F; --ink-3: #858582;
+    --line: rgba(255, 255, 255, .10); --line-soft: rgba(255, 255, 255, .05);
+    --blue: #A7B5CA; --on-blue: #1A1A1B;
+    --primary: #39414E; --on-primary: #E2E4E8;
+    --rule-red: #A9575C; --rule-blue: #2D3137;
+    --new: #A7B5CA; --lrn: #D9A09C; --due: #9DC2A6;
+    --again: #D9A09C; --again-bg: rgba(217, 160, 156, .11);
+    --hard: #D3BA8A; --hard-bg: rgba(211, 186, 138, .10);
+    --good: #9DC2A6; --good-bg: rgba(157, 194, 166, .10);
+    --easy: #A7B5CA; --easy-bg: rgba(167, 181, 202, .11);
+    --toast-bg: #38383A; --toast-fg: #E4E4E1;
+    --scrim: rgba(0, 0, 0, .55);
+    --shadow-card: inset 0 1px 0 rgba(255, 255, 255, .03), 0 16px 36px -20px rgba(0, 0, 0, .8);
+    color-scheme: dark;
+  }
+}
+/* Appearance setting: data-look forces dark or light whatever the device or viewer says */
+:root[data-theme="dark"], :root[data-look="dark"] {
+  --desk: #161617; --card: #222224; --field: #222224;
+  --ink: #D6D6D3; --ink-2: #A2A29F; --ink-3: #858582;
+  --line: rgba(255, 255, 255, .10); --line-soft: rgba(255, 255, 255, .05);
+  --blue: #A7B5CA; --on-blue: #1A1A1B;
+  --primary: #39414E; --on-primary: #E2E4E8;
+  --rule-red: #A9575C; --rule-blue: #2D3137;
+  --new: #A7B5CA; --lrn: #D9A09C; --due: #9DC2A6;
+  --again: #D9A09C; --again-bg: rgba(217, 160, 156, .11);
+  --hard: #D3BA8A; --hard-bg: rgba(211, 186, 138, .10);
+  --good: #9DC2A6; --good-bg: rgba(157, 194, 166, .10);
+  --easy: #A7B5CA; --easy-bg: rgba(167, 181, 202, .11);
+  --toast-bg: #38383A; --toast-fg: #E4E4E1;
+  --scrim: rgba(0, 0, 0, .55);
+  --shadow-card: inset 0 1px 0 rgba(255, 255, 255, .03), 0 16px 36px -20px rgba(0, 0, 0, .8);
+  color-scheme: dark;
+}
+:root[data-look="light"] {
+  --desk: #DDDDD9; --card: #ECECE8; --field: #F3F3F0;
+  --ink: #222221; --ink-2: #51514F; --ink-3: #626260;
+  --line: rgba(0, 0, 0, .12); --line-soft: rgba(0, 0, 0, .055);
+  --blue: #3D5A80; --on-blue: #F4F4F2;
+  --primary: #3B4656; --on-primary: #F4F4F2;
+  --rule-red: #C2555B; --rule-blue: #D2D8DF;
+  --new: #4C5F84; --lrn: #9A4A47; --due: #406647;
+  --again: #9A4A47; --again-bg: #E9DEDD;
+  --hard: #735A2F; --hard-bg: #E9E3D7;
+  --good: #406647; --good-bg: #DCE5DE;
+  --easy: #4C5F84; --easy-bg: #DDE1E9;
+  --toast-bg: #2C2C2B; --toast-fg: #ECECE8;
+  --scrim: rgba(0, 0, 0, .38);
+  --shadow-card: 0 1px 1px rgba(0, 0, 0, .06), 0 14px 30px -20px rgba(0, 0, 0, .35);
+  color-scheme: light;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { height: 100%; background: var(--desk); scroll-padding-top: env(safe-area-inset-top, 0px); }
+body {
+  height: 100%; margin: 0; overflow: hidden; background: var(--desk); color: var(--ink);
+  font: 17px/1.45 var(--ui); font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--desk); }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; cursor: pointer; }
+:focus-visible { outline: 2.5px solid var(--blue); outline-offset: 2px; }
+#app { height: 100%; max-width: 640px; margin: 0 auto; }
+.view { height: 100%; display: flex; flex-direction: column; min-height: 0; }
+.view.center { align-items: center; justify-content: center; }
+.bar { flex: none; display: flex; align-items: center; gap: 2px; min-height: 52px; padding: 4px 8px; }
+claude-header {
+  --claude-color: var(--blue); --claude-background: transparent; --claude-radius: 10px;
+  --claude-height: 44px; --claude-font-family: var(--ui);
+}
+.grow { flex: 1; }
+.scroll { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 2px 20px 28px; }
+.dock { flex: none; display: grid; gap: 10px; padding: 10px 16px 12px; }
+.title { font-size: 34px; line-height: 1.08; font-weight: 700; letter-spacing: -.022em; margin: 4px 0 8px; overflow-wrap: anywhere; }
+.title .sep, .dname .sep { color: var(--ink-3); font-weight: 500; }
+.lede { color: var(--ink-2); margin: 0 0 18px; max-width: 34em; }
+.summary { color: var(--ink-2); margin: 0; }
+.sync { font-size: 14px; color: var(--ink-3); margin: 2px 0 12px; }
+.sync:empty { display: none; }
+.sync.warn { margin: 6px 0 14px; padding: 10px 12px; border-radius: 10px; background: var(--card); box-shadow: inset 0 0 0 1.5px var(--line); color: var(--ink-2); font-size: 15px; }
+.hint { font-size: 14px; color: var(--ink-3); margin: 0; }
+.stack { display: grid; gap: 10px; }
+
+.icon-btn {
+  display: inline-flex; align-items: center; gap: 1px; min-width: 44px; min-height: 44px; padding: 0 8px;
+  border: 0; border-radius: 10px; background: none; color: var(--blue); font-size: 17px; font-weight: 500;
+}
+.icon-btn:active { background: var(--line-soft); }
+.icon-btn[disabled] { color: var(--ink-3); opacity: .45; cursor: default; }
+.icon-btn svg { width: 24px; height: 24px; flex: none; }
+.icon-btn.back { padding-left: 0; }
+.back-label { max-width: 34vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.btn {
+  display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; padding: 0 18px;
+  border-radius: 12px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink);
+  font-size: 17px; font-weight: 600; text-align: center; user-select: none; -webkit-user-select: none;
+}
+.btn:active { transform: translateY(1px); }
+.btn.primary { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.btn.big { min-height: 56px; font-size: 18px; }
+.btn.ghost { background: transparent; border-color: transparent; color: var(--blue); }
+.btn.danger { color: var(--again); }
+.btn.danger-fill { background: var(--again); border-color: var(--again); color: var(--card); }
+.btn[disabled] { opacity: .45; cursor: default; transform: none; }
+
+/* deck list */
+.decks { margin-top: 20px; }
+.decks-head, .deck-row { display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, 3.4rem); align-items: center; column-gap: 4px; }
+.decks-head { font-size: 13px; color: var(--ink-3); padding: 0 4px 6px; border-bottom: 1px solid var(--line); }
+.decks-head span + span { text-align: right; }
+.deck-row { width: 100%; min-height: 58px; padding: 10px 4px; border: 0; border-bottom: 1px solid var(--line); background: none; text-align: left; }
+.deck-row:active { background: var(--line-soft); }
+.dname { font-size: 18px; font-weight: 500; overflow-wrap: anywhere; padding-right: 8px; }
+.n { text-align: right; font-weight: 650; font-variant-numeric: tabular-nums; }
+.new { color: var(--new); } .lrn { color: var(--lrn); } .due { color: var(--due); }
+.n.zero { color: var(--ink-3); opacity: .55; font-weight: 500; }
+.links { display: flex; flex-wrap: wrap; gap: 4px; margin: 14px -10px 0; }
+.links .btn { min-height: 44px; padding: 0 10px; }
+.banner { margin-top: 16px; padding: 14px; border-radius: 12px; background: var(--card); box-shadow: inset 0 0 0 1.5px var(--line); }
+.banner p { margin: 0 0 10px; }
+.banner .row-btns { display: flex; gap: 8px; }
+.banner .btn { min-height: 42px; flex: 1; }
+
+/* deck overview */
+.tally { display: grid; grid-template-columns: repeat(3, 1fr); margin: 16px 0 10px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.tally > div { display: grid; gap: 2px; padding: 12px 4px; }
+.tally > div + div { border-left: 1px solid var(--line); padding-left: 14px; }
+.tn { font-size: 30px; line-height: 1.1; font-weight: 700; font-variant-numeric: tabular-nums; }
+.tl { font-size: 14px; color: var(--ink-2); }
+.list { margin-top: 18px; border-top: 1px solid var(--line); }
+.list-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 54px; padding: 0 4px; border: 0; border-bottom: 1px solid var(--line); background: none; font-size: 17px; text-align: left; }
+.list-row:active { background: var(--line-soft); }
+.list-row > span:first-child { flex: 1; }
+.list-row .meta { color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.list-row svg { width: 18px; height: 18px; flex: none; color: var(--ink-3); }
+
+/* study */
+.study-bar .counts { display: flex; gap: 14px; margin: 0 auto; font-size: 17px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.counts .c { padding: 2px 1px; border-bottom: 2px solid transparent; }
+.counts .cur { border-bottom-color: currentColor; }
+.stage { flex: 1; min-height: 0; display: flex; padding: 6px 14px 4px; }
+.card {
+  flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative;
+  overflow-y: auto; -webkit-overflow-scrolling: touch;
+  background: var(--card); border-radius: 5px; box-shadow: var(--shadow-card); cursor: default;
+}
+.card.tappable { cursor: pointer; }
+.deck-tag { position: absolute; top: 11px; left: 16px; right: 16px; font: 500 12px/1.2 var(--ui); color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.q { flex: none; padding: 36px 22px 20px; font-family: var(--serif); font-size: min(calc(22px * var(--fs, 1)), 40px); line-height: 1.4; overflow-wrap: anywhere; }
+.q.short { text-align: center; font-size: min(calc(clamp(26px, 7.4vw, 36px) * var(--fs, 1)), 52px); line-height: 1.22; padding: 48px 22px 34px; }
+.rule { flex: none; height: 2px; background: var(--rule-red); }
+.a {
+  flex: 1 0 auto; min-height: 104px; padding: 32px 22px 32px;
+  font-family: var(--serif); font-size: min(calc(19px * var(--fs, 1)), 36px); line-height: calc(32px * var(--fs, 1)); overflow-wrap: anywhere;
+  background-image: linear-gradient(to bottom, transparent 78.125%, var(--rule-blue) 78.125%, var(--rule-blue) 81.25%, transparent 81.25%);
+  background-size: 100% calc(32px * var(--fs, 1));
+  background-origin: content-box;
+}
+.a.short { text-align: center; font-size: min(calc(24px * var(--fs, 1)), 40px); }
+.rates { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.rate {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  min-height: 60px; padding: 0 2px; border: 0; border-radius: 12px; font-weight: 650;
+  user-select: none; -webkit-user-select: none;
+}
+.rate:active { transform: translateY(1px); }
+.rate .ivl { font-size: 13px; font-weight: 550; opacity: .85; font-variant-numeric: tabular-nums; }
+.rate .lbl { font-size: 17px; }
+.rate.again { background: var(--again-bg); color: var(--again); }
+.rate.hard { background: var(--hard-bg); color: var(--hard); }
+.rate.good { background: var(--good-bg); color: var(--good); }
+.rate.easy { background: var(--easy-bg); color: var(--easy); }
+.done { padding-top: 24px; }
+.done .btn { margin-top: 4px; }
+.cz { color: var(--blue); font-weight: 600; }
+.m { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .84em; color: var(--ink-2); }
+.m[data-done] { font-family: inherit; font-size: inherit; color: inherit; }
+.m[data-d="1"] { display: block; text-align: center; overflow-x: auto; overflow-y: hidden; margin: 4px 0; }
+.m mjx-container { margin: 0 !important; }
+mjx-assistive-mml { position: absolute !important; top: 0; left: 0; clip: rect(1px, 1px, 1px, 1px); padding: 1px 0 0 !important; border: 0 !important; display: block !important; width: auto !important; overflow: hidden !important; user-select: none; }
+
+/* forms */
+.form { display: grid; gap: 14px; }
+.fld { display: grid; gap: 6px; }
+.lbl { font-size: 14px; font-weight: 550; color: var(--ink-2); }
+textarea, input[type="text"], input[type="password"], input[type="search"], input[type="number"], select {
+  width: 100%; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 12px;
+  background: var(--field); color: var(--ink); font-size: 17px;
+}
+textarea { min-height: 92px; resize: none; line-height: 1.45; font-family: var(--serif); }
+textarea:focus, input:focus, select:focus { border-color: var(--blue); outline: none; }
+select {
+  appearance: none; -webkit-appearance: none; padding-right: 38px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m7 10 5 5 5-5' fill='none' stroke='%237A879C' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 12px center; background-size: 20px;
+}
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; padding: 3px; border-radius: 12px; background: var(--line-soft); }
+.seg button { min-height: 40px; border: 0; border-radius: 9px; background: transparent; color: var(--ink-2); font-size: 15px; font-weight: 600; }
+.seg button[aria-checked="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 2px rgba(0, 0, 0, .14); }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: -6px; }
+.tool { min-height: 38px; padding: 0 12px; border: 1.5px solid var(--line); border-radius: 9px; background: var(--card); color: var(--ink-2); font-size: 15px; font-weight: 600; }
+.msg { font-size: 14px; margin: -6px 0 0; color: var(--ink-2); }
+.msg.err { color: var(--again); }
+.msg:empty { display: none; }
+.mini { margin-top: 6px; border-radius: 5px; background: var(--card); box-shadow: var(--shadow-card); overflow: hidden; }
+.mini .q { padding: 18px 16px 14px; font-size: 19px; }
+.mini .q.short { font-size: 24px; padding: 22px 16px 18px; }
+.mini .a { min-height: 64px; padding: 32px 16px 6px; font-size: 17px; line-height: 32px; }
+.mini .a.short { font-size: 20px; }
+.check { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.check input { width: 22px; height: 22px; accent-color: var(--blue); flex: none; }
+
+/* browse */
+.search-row { display: grid; grid-template-columns: 1fr; gap: 8px; margin: 4px 0 8px; }
+.count { font-size: 14px; color: var(--ink-3); margin: 8px 4px 4px; }
+.note-row { display: grid; grid-template-columns: 1fr auto; column-gap: 12px; width: 100%; padding: 11px 4px; border: 0; border-bottom: 1px solid var(--line); background: none; text-align: left; }
+.note-row:active { background: var(--line-soft); }
+.note-row .nf { font-family: var(--serif); font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.note-row .nb { grid-column: 1; font-size: 15px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.note-row .nm { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-size: 14px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.note-row.selectable { grid-template-columns: 30px minmax(0, 1fr) auto; user-select: none; -webkit-user-select: none; }
+.note-row.selectable .tick { grid-column: 1; grid-row: 1 / span 2; align-self: center; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--ink-3); color: var(--on-primary); }
+.note-row.selectable .tick svg { width: 15px; height: 15px; opacity: 0; }
+.note-row.selectable.on { background: var(--line-soft); }
+.note-row.selectable.on .tick { background: var(--primary); border-color: var(--primary); }
+.note-row.selectable.on .tick svg { opacity: 1; }
+.note-row.selectable .nf { grid-column: 2; grid-row: 1; }
+.note-row.selectable .nb { grid-column: 2; grid-row: 2; }
+.note-row.selectable .nm { grid-column: 3; grid-row: 1 / span 2; }
+.sel-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (min-width: 900px) {
+  .note-row.selectable { grid-template-columns: 30px minmax(0, 1.3fr) minmax(0, 1fr) 8.5em; }
+  .note-row.selectable .tick { grid-row: 1; }
+  .note-row.selectable .nb { grid-column: 3; grid-row: 1; }
+  .note-row.selectable .nm { grid-column: 4; grid-row: 1; }
+}
+.empty-note { color: var(--ink-3); margin: 24px 4px; }
+
+/* settings + stats */
+.group { margin-top: 26px; }
+.group > h2 { margin: 0 0 6px; font-size: 15px; font-weight: 650; color: var(--ink-2); }
+.row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; min-height: 56px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.row.col { grid-template-columns: 1fr; gap: 6px; padding: 12px 0; }
+.row .sub { display: block; font-size: 14px; color: var(--ink-3); }
+.row input[type="number"] { width: 6.5em; text-align: right; }
+.row input[type="text"] { width: 8.5em; text-align: right; }
+.fld input[type="password"] { letter-spacing: .08em; }
+.row select { width: auto; min-width: 7.5em; }
+.row output { font-weight: 650; font-variant-numeric: tabular-nums; }
+input[type="range"] { width: 100%; accent-color: var(--blue); }
+.ladder { display: grid; grid-template-columns: auto repeat(4, minmax(0, 1fr)); gap: 6px; align-items: center; margin-top: 4px; }
+.ladder > span { font-size: 13px; color: var(--ink-3); text-align: center; }
+.ladder > .lad-name { text-align: left; padding-right: 4px; }
+.row .ladder input[type="text"] { width: 100%; min-width: 0; padding: 10px 2px; text-align: center; }
+.kv { display: grid; grid-template-columns: 1fr auto; }
+.kv > span { padding: 11px 0; border-bottom: 1px solid var(--line); }
+.kv > span:nth-child(even) { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.chart svg { display: block; width: 100%; height: auto; }
+.chart text { font: 500 11px var(--ui); fill: var(--ink-3); }
+.h0 { fill: var(--line-soft); } .h1, .h2, .h3, .h4 { fill: var(--blue); }
+.h1 { fill-opacity: .25; } .h2 { fill-opacity: .45; } .h3 { fill-opacity: .7; }
+.fbar { fill: var(--due); }
+details.help { margin-top: 22px; border-top: 1px solid var(--line); padding-top: 12px; }
+details.help summary { cursor: pointer; font-weight: 600; color: var(--blue); min-height: 36px; }
+details.help p { color: var(--ink-2); margin: 8px 0; }
+.preview-rows { margin: 8px 0 0; border-top: 1px solid var(--line); }
+.preview-rows div { padding: 9px 2px; border-bottom: 1px solid var(--line); font-size: 15px; overflow-wrap: anywhere; }
+.preview-rows b { font-weight: 600; }
+.preview-rows .arrow { color: var(--ink-3); padding: 0 6px; }
+.info-row { display: grid; grid-template-columns: 8.5em 1fr; gap: 8px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+.info-k { color: var(--ink-3); }
+
+/* loading */
+.loading { padding: 24px; text-align: center; color: var(--ink-2); max-width: 22em; }
+.loading .tiny-card { position: relative; width: 120px; height: 76px; margin: 0 auto 18px; border-radius: 4px; background: var(--card); box-shadow: var(--shadow-card); animation: breathe 1.6s ease-in-out infinite; }
+.loading .tiny-card::after { content: ""; position: absolute; left: 0; right: 0; top: 22px; height: 2px; background: var(--rule-red); }
+@keyframes breathe { 50% { transform: translateY(-3px); } }
+
+/* sheets + toast */
+.sheet-wrap { position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-end; justify-content: center; }
+.sheet-backdrop { position: absolute; inset: 0; background: var(--scrim); opacity: 0; transition: opacity .18s; }
+.sheet {
+  position: relative; width: 100%; max-width: 560px; max-height: 88%; overflow-y: auto;
+  padding: 18px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+  border-radius: 18px 18px 0 0; background: var(--card);
+  transform: translateY(24px); opacity: 0; transition: transform .2s ease-out, opacity .2s;
+}
+.sheet-wrap.open .sheet-backdrop { opacity: 1; }
+.sheet-wrap.open .sheet { transform: none; opacity: 1; }
+.sheet h3 { margin: 2px 4px 6px; font-size: 20px; line-height: 1.25; overflow-wrap: anywhere; }
+.sheet p { margin: 0 4px 14px; color: var(--ink-2); }
+.sheet input[type="text"] { margin: 8px 0 14px; }
+.sheet-actions { display: grid; gap: 8px; }
+.export-box { width: 100%; height: 40vh; font: 13px/1.4 ui-monospace, Menlo, monospace; margin-bottom: 12px; }
+#toast {
+  position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); z-index: 60;
+  max-width: calc(100% - 32px); padding: 10px 16px; border-radius: 12px;
+  background: var(--toast-bg); color: var(--toast-fg); font-size: 15px; font-weight: 550; text-align: center;
+  opacity: 0; transform: translate(-50%, 10px); pointer-events: none; transition: opacity .18s, transform .18s;
+}
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+@keyframes cardIn { from { opacity: 0; transform: translateY(8px) rotate(-.35deg); } to { opacity: 1; transform: none; } }
+.card.enter { animation: cardIn .2s ease-out; }
+@keyframes ansIn { from { opacity: 0; } to { opacity: 1; } }
+.ans.shown { animation: ansIn .16s ease-out; }
+.ans.pending { visibility: hidden; }
+.card .q, .card .ans { transition: opacity .12s ease-out; }
+.card.fitting .q, .card.fitting .ans { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+.rowhead { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.kv + .hint { margin-top: 10px; }
+.group > .lede { margin-bottom: 14px; }
+.done .btn { justify-self: start; }
+.editor { display: grid; gap: 14px; }
+.editor-side { display: grid; gap: 6px; align-content: start; }
+.editor-side > .group { margin-top: 18px; }
+.linkish { padding: 0; border: 0; background: none; color: var(--blue); font: inherit; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.kbd {
+  display: none; align-items: center; justify-content: center; min-width: 1.7em; height: 1.55em; padding: 0 .4em;
+  border: 1px solid currentColor; border-radius: 5px; opacity: .6;
+  font: 600 11px/1 var(--ui); letter-spacing: .02em; white-space: nowrap;
+}
+.kbd-show { display: inline-flex; opacity: .85; margin-right: 4px; font-size: 12px; }
+.fine-only { display: none !important; }
+.drop-hint { margin-top: 8px; }
+.sc h4 { margin: 12px 4px 2px; font-size: 14px; font-weight: 650; color: var(--ink-2); }
+.sc .info-row { grid-template-columns: 9.5em 1fr; align-items: center; padding: 5px 0; }
+.sc h4 + .info-row { border-top: 1px solid var(--line); }
+@media (hover: hover) and (pointer: fine) {
+  .kbd { display: inline-flex; }
+  .btn .kbd { margin-left: 6px; }
+  .rate { position: relative; }
+  .rate .kbd { position: absolute; top: 6px; right: 7px; min-width: 1.5em; height: 1.4em; font-size: 10px; }
+  p.fine-only { display: block !important; }
+  .btn.fine-only { display: flex !important; }
+  .deck-row:hover, .list-row:hover, .note-row:hover, .icon-btn:hover, .btn.ghost:hover { background: var(--line-soft); }
+  .btn:not(.ghost):hover { filter: brightness(1.05); }
+  .rate:hover { filter: brightness(.96); }
+  .tool:hover { border-color: var(--ink-3); color: var(--ink); }
+}
+/* Plain cards (soft grey or exam paper): no ruled lines, exam-style serif */
+:root:is([data-cards="soft"], [data-cards="white"]) .q, :root:is([data-cards="soft"], [data-cards="white"]) .a { font-family: "Times New Roman", Times, "Liberation Serif", "Nimbus Roman", serif; }
+:root:is([data-cards="soft"], [data-cards="white"]) .a { background-image: none; line-height: 1.55; padding-top: 20px; }
+:root:is([data-cards="soft"], [data-cards="white"]) .rule { height: 1px; margin: 0 22px; background: currentColor; opacity: .28; }
+:root:is([data-cards="soft"], [data-cards="white"]) .cz { color: inherit; font-weight: 700; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+/* Exam paper: black on white, whatever the light or dark mode */
+:root[data-cards="white"] .card, :root[data-cards="white"] .mini { background: #fff; color: #000; }
+:root[data-cards="white"] .q, :root[data-cards="white"] .a { color: #000; }
+:root[data-cards="white"] .deck-tag { color: #6b6b6b; }
+:root[data-cards="white"] .m:not([data-done]) { color: #555; }
+@media (min-width: 900px) {
+  #app[data-view="add"], #app[data-view="edit"], #app[data-view="browse"], #app[data-view="import"] { max-width: 1120px; }
+  #app[data-view="study"] { max-width: 920px; }
+  #app[data-view="home"], #app[data-view="deck"], #app[data-view="stats"], #app[data-view="prefs"] { max-width: 760px; }
+  #app[data-view="add"] .dock .btn, #app[data-view="edit"] .dock .btn, #app[data-view="import"] .dock .btn { justify-self: end; min-width: 320px; }
+  .scroll { padding-left: 28px; padding-right: 28px; }
+  .dock { padding: 14px 24px 18px; }
+  .editor { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 36px; align-items: start; }
+  .editor-side { position: sticky; top: 4px; }
+  .editor-side .mini { min-height: 400px; display: flex; flex-direction: column; }
+  .editor-side .mini .q { font-size: 21px; padding: 30px 22px 18px; }
+  .editor-side .mini .q.short { font-size: 30px; padding: 40px 22px 28px; }
+  .editor-side .mini .a { flex: 1 0 auto; font-size: 19px; padding-left: 22px; padding-right: 22px; }
+  .editor-side .mini .a.short { font-size: 24px; }
+  .search-row { grid-template-columns: minmax(0, 1fr) 16em; }
+  .note-row { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 8.5em; column-gap: 20px; padding: 12px 6px; }
+  .note-row .nb { grid-column: 2; grid-row: 1; align-self: center; }
+  .note-row .nm { grid-column: 3; grid-row: 1; text-align: right; }
+  .q.short { font-size: min(calc(38px * var(--fs, 1)), 56px); }
+  .a { font-size: min(calc(20px * var(--fs, 1)), 36px); }
+}
+@media (min-width: 700px) {
+  .sheet-wrap { align-items: center; padding: 24px; }
+  .sheet { max-width: 480px; border-radius: 18px; padding-bottom: 18px; transform: translateY(10px) scale(.98); }
+}
+@media (min-width: 700px) {
+  .stage { padding: 10px 16px 6px; }
+  .q { padding-left: 32px; padding-right: 32px; }
+  .a { padding-left: 32px; padding-right: 32px; }
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="sheet-root"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="file-input" accept=".txt,.csv,.tsv,.json,text/plain,text/csv,text/tab-separated-values,application/json" hidden>
+<script>
+(() => {
+'use strict';
+
+/* Fonts load after the page is up, so a slow or blocked font server can never stop the app from starting. */
+(function loadFonts() {
+  const add = () => {
+    try {
+      const l = document.createElement('link');
+      l.rel = 'stylesheet';
+      l.crossOrigin = 'anonymous';
+      l.href = 'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400..700&display=swap';
+      document.head.appendChild(l);
+    } catch (e) { /* fonts are optional */ }
+  };
+  if (document.readyState === 'complete') add(); else window.addEventListener('load', add, { once: true });
+})();
+
+/* ---------- constants ---------- */
+const DEFAULTS = Object.freeze({ newPerDay: 20, revPerDay: 200, learn: [3, 12, 120], relearn: [10], retention: 0.9, maxIvl: 36500, dayStart: 4, cardStyle: 'soft', look: 'auto', newOrder: 'random', newEasy: 5, ladder: [[3, 7, 60, 2880], [5, 12, 120, 4320]] });
+const LEARN_AHEAD = 20 * 60000;
+const CHUNK_TARGET = 100 * 1024;
+const CHUNK_MAX = 190 * 1024;
+const LS_KEY = 'flashcards-local-v1';
+const LS_OLD = 'flashcards-local-dismissed';
+// FSRS-5 default parameters
+const W = [0.40255, 1.18385, 3.173, 15.69105, 7.1949, 0.5345, 1.4604, 0.0046, 1.54575, 0.1192, 1.01925, 1.9395, 0.11, 0.29605, 2.2698, 0.2315, 2.9898, 0.51655, 0.6621];
+const DECAY = -0.5, FACTOR = 19 / 81;
+const RATING = [null, 'Again', 'Hard', 'Good', 'Easy'];
+const RCLS = [null, 'again', 'hard', 'good', 'easy'];
+const STATE_NAME = ['New', 'Learning', 'Review', 'Relearning'];
+const CLOZE_RE = /\{\{c(\d+)::([\s\S]*?)(?:::([\s\S]*?))?\}\}/g;
+const CLOZE_TEST = /\{\{c\d+::/;
+
+/* ---------- utilities ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ESC[c]);
+const isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+const clone = v => v == null ? v : JSON.parse(JSON.stringify(v));
+function deepMerge(t, p) {
+  for (const k of Object.keys(p)) {
+    const v = p[k];
+    if (isObj(v) && isObj(t[k])) deepMerge(t[k], v);
+    else t[k] = (isObj(v) || Array.isArray(v)) ? clone(v) : v;
+  }
+  return t;
+}
+let seq = 0;
+const newId = () => Date.now().toString(36) + (seq++ % 1296).toString(36).padStart(2, '0') + Math.random().toString(36).slice(2, 7);
+function utf8Len(s) {
+  let n = 0;
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i);
+    if (c < 0x80) n += 1;
+    else if (c < 0x800) n += 2;
+    else if (c >= 0xD800 && c < 0xDC00) { n += 4; i++; }
+    else n += 3;
+  }
+  return n;
+}
+const plural = (n, one, many) => n === 1 ? one : (many || one + 's');
+const fmtNum = n => Number(n || 0).toLocaleString();
+const round4 = x => Math.round(x * 1e4) / 1e4;
+function hash32(str) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+const isTouch = () => !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+
+/* ---------- state ---------- */
+const state = { profile: normProfile({}), chunks: {}, index: new Map(), loaded: false, activeChunk: null };
+const store = {
+  mode: 'loading', db: null, uid: null, base: '', profileConfirmed: false, chunksConfirmed: false,
+  profileExists: false, remoteChunks: new Set(), chunkMeta: {}, gotP: false, gotC: false,
+  status: 'ok', reason: '', slow: false, dlPromise: null, unsub: [], loadTimer: 0,
+  offerChecked: false, resubscribed: false,
+};
+const ui = {
+  route: { name: 'home', arg: '' }, navStack: [], replacing: false, session: null,
+  addDraft: null, editDraft: null, browse: { q: '', deck: 'all', limit: 100 }, imp: null,
+  sheet: null, lastField: 'f', sel: null, localOffer: null, focusField: null,
+  studyTimer: 0, browseTimer: 0, impTimer: 0,
+};
+const queue = new Map();
+let inflight = null, writing = false, flushTimer = 0, retryDelay = 0, lsTimer = 0;
+const sizeCache = new Map();
+
+/* ---------- days (a day starts at the configured hour) ---------- */
+const S = () => state.profile.settings;
+function dayIdx(ts) {
+  const d = new Date(ts - S().dayStart * 3600000);
+  return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
+}
+function dayStart(i) {
+  const d = new Date(i * 864e5);
+  return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), S().dayStart).getTime();
+}
+const dateLabel = i => new Date(dayStart(i)).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+
+/* ---------- FSRS-5 ---------- */
+const clampD = d => Math.min(10, Math.max(1, d));
+const clampS = s => Math.min(36500, Math.max(0.01, s));
+const initS = g => W[g - 1];
+const initD = g => clampD(W[4] - Math.exp(W[5] * (g - 1)) + 1);
+function nextD(d, g) {
+  const d1 = d + (-W[6] * (g - 3)) * (10 - d) / 9;
+  return clampD(W[7] * initD(4) + (1 - W[7]) * d1);
+}
+const retr = (t, s) => Math.pow(1 + FACTOR * t / s, DECAY);
+function sRecall(d, s, r, g) {
+  return s * (1 + Math.exp(W[8]) * (11 - d) * Math.pow(s, -W[9]) * (Math.exp((1 - r) * W[10]) - 1) * (g === 2 ? W[15] : 1) * (g === 4 ? W[16] : 1));
+}
+function sForget(d, s, r) {
+  const f = W[11] * Math.pow(d, -W[12]) * (Math.pow(s + 1, W[13]) - 1) * Math.exp((1 - r) * W[14]);
+  return Math.min(f, s / Math.exp(W[17] * W[18]));
+}
+function sShort(s, g) {
+  let inc = Math.exp(W[17] * (g - 3 + W[18]));
+  if (g >= 3) inc = Math.max(inc, 1);
+  return s * inc;
+}
+function ivlDays(s, st) {
+  const raw = s / FACTOR * (Math.pow(st.retention, 1 / DECAY) - 1);
+  return Math.min(st.maxIvl, Math.max(1, Math.round(raw)));
+}
+function memState(c, g, now) {
+  if (!c.q || c.s == null || c.x == null) return { s: initS(g), d: initD(g) };
+  const el = c.lr ? dayIdx(now) - dayIdx(c.lr) : 0;
+  if (el <= 0) return { s: clampS(sShort(c.s, g)), d: nextD(c.x, g) };
+  const r = retr(el, c.s);
+  return { s: clampS(g === 1 ? sForget(c.x, c.s, r) : sRecall(c.x, c.s, r, g)), d: nextD(c.x, g) };
+}
+function hardDelay(steps, p) {
+  if (p === 0) return steps.length > 1 ? (steps[0] + steps[1]) / 2 : Math.min(steps[0] * 1.5, steps[0] + 1440);
+  return steps[p];
+}
+function stepDue(now, mins) {
+  return mins >= 1440 ? dayStart(dayIdx(now) + Math.max(1, Math.round(mins / 1440))) : now + Math.round(mins * 60000);
+}
+// Returns [null, again, hard, good, easy], each { card, label }.
+function preview(c0, now, st) {
+  const c = c0 || {}, q = c.q || 0;
+  const mem = [null, 1, 2, 3, 4].map(g => g && memState(c, g, now));
+  const iv = g => ivlDays(mem[g].s, st);
+  const base = (g, lapse) => ({ s: round4(mem[g].s), x: round4(mem[g].d), r: (c.r || 0) + 1, l: (c.l || 0) + (lapse ? 1 : 0), lr: now, fr: c.fr || now, sus: 0, bur: 0 });
+  const learn = (g, qq, p, mins, lapse) => ({ card: Object.assign(base(g, lapse), { q: qq, p, d: stepDue(now, mins), iv: 0 }), label: fmtMin(mins) });
+  const review = (g, days, lapse) => ({ card: Object.assign(base(g, lapse), { q: 2, p: 0, d: dayStart(dayIdx(now) + days), iv: days }), label: fmtDays(days) });
+  const out = [null];
+  if (q === 2) {
+    let h = iv(2), gd = iv(3), e = iv(4);
+    h = Math.min(h, gd); gd = Math.max(gd, h + 1); e = Math.max(e, gd + 1);
+    out[1] = st.relearn.length ? learn(1, 3, 0, st.relearn[0], true) : review(1, Math.min(iv(1), h), true);
+    out[2] = review(2, h); out[3] = review(3, gd); out[4] = review(4, e);
+  } else if (q !== 3 && st.ladder && st.ladder.length) {
+    // Rounds: Good moves a card up a round, Hard repeats the round, Again starts over, Easy finishes it.
+    // After Good on the last round the card comes back once more, and then Good sends it days ahead.
+    const L = st.ladder, k = L.length, r = q === 0 ? 0 : Math.min(c.p || 0, k), row = L[Math.min(r, k - 1)];
+    const gd = iv(3), e = Math.max(iv(4), gd + 1);
+    out[1] = learn(1, 1, 0, row[0]);
+    out[2] = learn(2, 1, r, row[1]);
+    if (r < k) {
+      out[3] = learn(3, 1, r + 1, row[2]);
+      out[4] = review(4, row[3] ? Math.max(1, Math.round(row[3] / 1440)) : e);
+    } else {
+      out[3] = review(3, gd);
+      out[4] = review(4, e);
+    }
+  } else {
+    const steps = q === 3 ? st.relearn : st.learn, qq = q === 3 ? 3 : 1;
+    const gd = iv(3), e = Math.max(iv(4), gd + 1);
+    // Easy on a brand-new card can be a fixed number of days (Settings); 0 lets FSRS decide.
+    const easy = q === 0 && st.newEasy > 0 ? st.newEasy : e;
+    if (!steps.length) {
+      const a = Math.min(iv(1), gd), h = Math.min(Math.max(iv(2), a), gd);
+      out[1] = review(1, a); out[2] = review(2, h); out[3] = review(3, gd); out[4] = review(4, Math.max(easy, gd + 1));
+    } else if (q === 0 && steps.length >= 3) {
+      // A ladder: on a brand-new card, Again, Hard and Good each land on their own step (like 3m, 12m, 2h).
+      out[1] = learn(1, 1, 0, steps[0]);
+      out[2] = learn(2, 1, 1, steps[1]);
+      out[3] = learn(3, 1, 2, steps[2]);
+      out[4] = review(4, easy);
+    } else {
+      const p = Math.min(q === 0 ? 0 : (c.p || 0), steps.length - 1), goodGraduates = p + 1 >= steps.length;
+      out[1] = learn(1, qq, 0, steps[0]);
+      out[2] = learn(2, qq, p, hardDelay(steps, p));
+      out[3] = goodGraduates ? review(3, gd) : learn(3, qq, p + 1, steps[p + 1]);
+      out[4] = review(4, goodGraduates ? Math.max(easy, gd + 1) : easy);
+    }
+  }
+  return out;
+}
+function fuzzIvl(ivl, elapsed, maxIvl) {
+  if (ivl < 2.5) return ivl;
+  let delta = 1;
+  for (const [a, b, f] of [[2.5, 7, 0.15], [7, 20, 0.1], [20, Infinity, 0.05]]) delta += f * Math.max(Math.min(ivl, b) - a, 0);
+  let lo = Math.max(2, Math.round(ivl - delta));
+  const hi = Math.min(Math.round(ivl + delta), maxIvl);
+  if (ivl > elapsed) lo = Math.max(lo, elapsed + 1);
+  lo = Math.min(lo, hi);
+  return lo + Math.floor(Math.random() * (hi - lo + 1));
+}
+
+/* ---------- formatting ---------- */
+const trim1 = x => String(Math.round(x * 10) / 10);
+function fmtDays(d) { if (d < 30) return d + 'd'; if (d < 365) return trim1(d / 30.44) + 'mo'; return trim1(d / 365.25) + 'y'; }
+function fmtMin(m) { if (m < 1) return '<1m'; if (m < 60) return Math.round(m) + 'm'; if (m < 1440) return trim1(m / 60) + 'h'; return fmtDays(Math.round(m / 1440)); }
+function fmtDuration(ms) {
+  if (!(ms > 0)) return '0 minutes';
+  const m = Math.round(ms / 60000);
+  if (m < 1) return 'under a minute';
+  if (m < 60) return m + ' ' + plural(m, 'minute');
+  const h = Math.floor(m / 60), r = m % 60;
+  return h + ' h' + (r ? ' ' + r + ' min' : '');
+}
+function fmtUntil(ms) {
+  const m = Math.max(1, Math.round(ms / 60000));
+  if (m < 60) return m + ' ' + plural(m, 'minute');
+  const h = Math.round(m / 60);
+  return h + ' ' + plural(h, 'hour');
+}
+function parseSteps(str) {
+  const out = [];
+  for (const t of String(str || '').trim().split(/[\s,]+/).filter(Boolean)) {
+    const m = t.match(/^(\d+(?:\.\d+)?)([smhd]?)$/i);
+    if (!m) return null;
+    const v = parseFloat(m[1]), u = (m[2] || 'm').toLowerCase();
+    const mins = u === 's' ? v / 60 : u === 'h' ? v * 60 : u === 'd' ? v * 1440 : v;
+    if (!(mins > 0)) return null;
+    out.push(Math.round(mins * 1000) / 1000);
+  }
+  return out.slice(0, 10);
+}
+const fmtSteps = arr => (arr || []).map(m => m < 1 ? Math.round(m * 60) + 's' : m % 1440 === 0 ? m / 1440 + 'd' : m % 60 === 0 ? m / 60 + 'h' : trim1(m) + 'm').join(' ');
+
+/* ---------- profile and decks ---------- */
+function sanitizeSettings(s) {
+  s = isObj(s) ? s : {};
+  const num = (v, lo, hi, d) => { v = Number(v); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; };
+  const steps = (v, d) => Array.isArray(v) ? v.map(Number).filter(x => Number.isFinite(x) && x > 0).slice(0, 10) : d.slice();
+  return {
+    newPerDay: Math.round(num(s.newPerDay, 0, 9999, DEFAULTS.newPerDay)),
+    revPerDay: Math.round(num(s.revPerDay, 0, 99999, DEFAULTS.revPerDay)),
+    // Earlier defaults ("1m 10m", then "10m") move to the current ladder unless they were chosen in Settings.
+    learn: !(Number(s.stepsV) >= 3) && Array.isArray(s.learn) && (String(s.learn) === '1,10' || String(s.learn) === '10') ? DEFAULTS.learn.slice() : steps(s.learn, DEFAULTS.learn),
+    newEasy: Math.round(num(s.newEasy, 0, 365, DEFAULTS.newEasy)),
+    ladder: cleanLadder(s.ladder),
+    relearn: steps(s.relearn, DEFAULTS.relearn),
+    retention: num(s.retention, 0.7, 0.99, DEFAULTS.retention),
+    maxIvl: Math.round(num(s.maxIvl, 1, 36500, DEFAULTS.maxIvl)),
+    dayStart: Math.round(num(s.dayStart, 0, 23, DEFAULTS.dayStart)),
+    cardStyle: s.cardStyle === 'index' || s.cardStyle === 'white' ? s.cardStyle : 'soft',
+    look: s.look === 'light' || s.look === 'dark' ? s.look : 'auto',
+    newOrder: s.newOrder === 'added' ? 'added' : 'random',
+    stepsV: 3,
+  };
+}
+// New-card rounds: [Again, Hard, Good] in minutes (under a day), then Easy in whole days (stored as minutes).
+function cleanLadder(v) {
+  const fallback = () => DEFAULTS.ladder.map(r => r.slice());
+  if (!Array.isArray(v) || !v.length) return fallback();
+  const out = [];
+  for (const row of v.slice(0, 5)) {
+    if (!Array.isArray(row) || row.length < 3) return fallback();
+    const m = row.slice(0, 4).map(Number);
+    if (m.slice(0, 3).some(x => !(x > 0 && x < 1440))) return fallback();
+    if (m.length === 4) { if (m[3] >= 1440 && m[3] <= 525600) m[3] = Math.round(m[3] / 1440) * 1440; else m.length = 3; }
+    out.push(m);
+  }
+  return out;
+}
+function normProfile(p) {
+  p = isObj(p) ? p : {};
+  if (!isObj(p.decks)) p.decks = {};
+  p.settings = sanitizeSettings(Object.assign({}, DEFAULTS, isObj(p.settings) ? p.settings : {}));
+  if (!isObj(p.hist)) p.hist = {};
+  if (!isObj(p.extra)) p.extra = {};
+  return p;
+}
+const cleanName = s => String(s || '').replace(/\s+/g, ' ').trim().slice(0, 120) || 'Untitled deck';
+function decks() {
+  return Object.entries(state.profile.decks)
+    .filter(([, d]) => isObj(d) && !d.del && typeof d.name === 'string')
+    .map(([id, d]) => ({ id, name: d.name, c: d.c || 0 }))
+    .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }));
+}
+function deckById(id) {
+  const d = id && state.profile.decks[id];
+  return isObj(d) && !d.del && typeof d.name === 'string' ? { id, name: d.name, c: d.c || 0 } : null;
+}
+const deckLabel = name => esc(name).split('::').join('<span class="sep"> › </span>');
+const deckPlain = name => String(name || '').split('::').join(' › ');
+function createDeck(name) {
+  const id = 'd' + newId();
+  mutProfile({ decks: { [id]: { name: cleanName(name), c: Date.now(), m: Date.now() } } });
+  return id;
+}
+
+/* ---------- index of live notes ---------- */
+function rebuildIndex() {
+  const idx = new Map();
+  for (const cid of Object.keys(state.chunks)) {
+    const notes = state.chunks[cid] && state.chunks[cid].notes;
+    if (!isObj(notes)) continue;
+    for (const nid of Object.keys(notes)) {
+      const n = notes[nid];
+      if (!isObj(n) || n.del) continue;
+      const prev = idx.get(nid);
+      if (!prev || (n.m || n.c || 0) >= (prev.note.m || prev.note.c || 0)) idx.set(nid, { cid, note: n });
+    }
+  }
+  state.index = idx;
+}
+function notesFromChunks(chunks) {
+  const out = {};
+  for (const ch of Object.values(isObj(chunks) ? chunks : {})) {
+    if (!ch || !isObj(ch.notes)) continue;
+    for (const [nid, n] of Object.entries(ch.notes)) {
+      if (!isObj(n) || n.del) continue;
+      if (!out[nid] || (n.m || 0) >= (out[nid].m || 0)) out[nid] = n;
+    }
+  }
+  return out;
+}
+
+/* ---------- local mutations (applied at once, then saved) ---------- */
+function mutProfile(patch) { deepMerge(state.profile, patch); enqueue('P', patch); }
+function mutChunk(cid, patch) {
+  if (!state.chunks[cid]) state.chunks[cid] = { notes: {} };
+  deepMerge(state.chunks[cid], patch);
+  if (sizeCache.has(cid)) sizeCache.set(cid, sizeCache.get(cid) + utf8Len(JSON.stringify(patch)));
+  enqueue('C:' + cid, patch);
+}
+function chunkBytes(cid) {
+  if (!sizeCache.has(cid)) sizeCache.set(cid, utf8Len(JSON.stringify(state.chunks[cid] || {})));
+  return sizeCache.get(cid);
+}
+function pickChunk(extra) {
+  const a = state.activeChunk;
+  if (a && state.chunks[a] && chunkBytes(a) + extra < CHUNK_TARGET) return a;
+  for (const id of Object.keys(state.chunks).sort().reverse()) {
+    if (chunkBytes(id) + extra < CHUNK_TARGET) return (state.activeChunk = id);
+  }
+  const id = 'k' + newId();
+  state.chunks[id] = { notes: {} };
+  sizeCache.set(id, 12);
+  state.activeChunk = id;
+  return id;
+}
+
+/* ---------- notes and cards ---------- */
+const noteKind = n => (n.k === 'c' || n.k === 'r') ? n.k : 'b';
+function clozeOrds(text) {
+  const s = new Set();
+  for (const m of String(text || '').matchAll(CLOZE_RE)) { const n = +m[1]; if (n > 0 && n < 1000) s.add(n); }
+  return [...s].sort((a, b) => a - b);
+}
+function cardOrds(k, f, b) {
+  if (k === 'c') return clozeOrds(f).map(String);
+  if (k === 'r' && String(b || '').trim()) return ['0', '1'];
+  return ['0'];
+}
+const freshCard = () => ({ q: 0, p: null, d: null, s: null, x: null, r: null, l: null, lr: null, fr: null, iv: null, sus: null, bur: null, del: null });
+const liveCards = n => Object.keys(n.cards || {}).filter(o => isObj(n.cards[o]) && !n.cards[o].del);
+function insertNote(nid, note) {
+  const cid = pickChunk(utf8Len(JSON.stringify(note)) + nid.length + 8);
+  mutChunk(cid, { notes: { [nid]: note } });
+  state.index.set(nid, { cid, note: state.chunks[cid].notes[nid] });
+  return nid;
+}
+function addNote({ dk, k, f, b, tg, gu, c }) {
+  if (k === 'c' && !clozeOrds(f).length) k = 'b';
+  const now = Date.now(), nid = 'n' + newId();
+  const note = { dk, k, f: f || '', b: b || '', c: c || now, m: now, cards: {} };
+  if (tg) note.tg = tg;
+  if (gu) note.gu = gu;
+  for (const o of cardOrds(k, f, b)) note.cards[o] = { q: 0 };
+  return insertNote(nid, note);
+}
+function updateNote(nid, upd) {
+  const rec = state.index.get(nid);
+  if (!rec) return;
+  const n = rec.note, now = Date.now();
+  let k = upd.k;
+  if (k === 'c' && !clozeOrds(upd.f).length) k = 'b';
+  const want = cardOrds(k, upd.f, upd.b), cards = {};
+  for (const o of want) {
+    const cur = n.cards && n.cards[o];
+    if (!isObj(cur)) cards[o] = { q: 0 };
+    else if (cur.del) cards[o] = freshCard();
+  }
+  for (const o of liveCards(n)) if (!want.includes(o)) cards[o] = { del: 1 };
+  const patch = { dk: upd.dk, k, f: upd.f, b: upd.b, m: now };
+  if (upd.tg != null) patch.tg = upd.tg;
+  if (Object.keys(cards).length) patch.cards = cards;
+  if (chunkBytes(rec.cid) + utf8Len(JSON.stringify(patch)) > CHUNK_MAX) {
+    // Too big for its storage chunk: move the note to a fresh one.
+    const merged = clone(n);
+    deepMerge(merged, patch);
+    for (const o of Object.keys(merged.cards || {})) if (!isObj(merged.cards[o]) || merged.cards[o].del) delete merged.cards[o];
+    mutChunk(rec.cid, { notes: { [nid]: { del: 1, f: '', b: '', tg: '', m: now - 1 } } });
+    state.activeChunk = null;
+    insertNote(nid, merged);
+    return;
+  }
+  mutChunk(rec.cid, { notes: { [nid]: patch } });
+}
+function deleteNote(nid) {
+  const rec = state.index.get(nid);
+  if (!rec) return;
+  mutChunk(rec.cid, { notes: { [nid]: { del: 1, f: '', b: '', tg: '', m: Date.now() } } });
+  state.index.delete(nid);
+}
+function patchCard(nid, ord, p) {
+  const rec = state.index.get(nid);
+  if (rec) mutChunk(rec.cid, { notes: { [nid]: { cards: { [ord]: p } } } });
+}
+function writeCard(nid, ord, prev, next) {
+  const patch = Object.assign({}, next);
+  for (const key of Object.keys(prev || {})) if (!(key in patch)) patch[key] = null;
+  patchCard(nid, ord, patch);
+}
+function deleteDeck(id) {
+  for (const [nid, rec] of Array.from(state.index)) if (rec.note.dk === id) deleteNote(nid);
+  mutProfile({ decks: { [id]: { del: 1, m: Date.now() } } });
+}
+function countNotes(dk) { let n = 0; for (const rec of state.index.values()) if (rec.note.dk === dk) n++; return n; }
+
+/* ---------- counting and queues ---------- */
+function forEachCard(fn) {
+  for (const [nid, rec] of state.index) {
+    const n = rec.note, cards = n.cards;
+    if (!isObj(cards)) continue;
+    for (const ord in cards) { const c = cards[ord]; if (isObj(c) && !c.del) fn(n, nid, ord, c); }
+  }
+}
+const newOrder = (n, ord) => n.k === 'c' ? (+ord - 1) : (+ord || 0);
+const byNew = (a, b) => newOrder(a.n, a.ord) - newOrder(b.n, b.ord) || (a.n.c || 0) - (b.n.c || 0) || (a.nid < b.nid ? -1 : a.nid > b.nid ? 1 : 0);
+// Random order still keeps card types apart (all front-to-back cards before back-to-front ones), so siblings don't follow each other.
+const byNewRandom = (a, b) => newOrder(a.n, a.ord) - newOrder(b.n, b.ord) || a.t - b.t || (a.nid < b.nid ? -1 : a.nid > b.nid ? 1 : 0);
+const byDue = (a, b) => a.k - b.k || a.t - b.t;   // by due day, then a daily shuffle
+const ZERO = Object.freeze({ nw: 0, newShow: 0, lrn: 0, due: 0, dueShow: 0, total: 0, sus: 0, nwToday: 0, revToday: 0 });
+function extraNew(today, dk) { const e = state.profile.extra[today]; return (isObj(e) && Number(e[dk])) || 0; }
+function deckStats(now) {
+  const st = S(), today = dayIdx(now), t0 = dayStart(today), t1 = dayStart(today + 1), m = {};
+  forEachCard((n, nid, ord, c) => {
+    const k = m[n.dk] || (m[n.dk] = Object.assign({}, ZERO));
+    k.total++;
+    if (c.fr >= t0) k.nwToday++; else if (c.lr >= t0) k.revToday++;
+    if (c.sus) { k.sus++; return; }
+    if (c.bur && c.bur > now) return;
+    const q = c.q || 0;
+    if (q === 0) k.nw++;
+    else if (q === 2) { if (c.d <= now) k.due++; }
+    else if (c.d < t1) k.lrn++;
+  });
+  for (const dk of Object.keys(m)) {
+    const k = m[dk];
+    k.newShow = Math.min(k.nw, Math.max(0, st.newPerDay + extraNew(today, dk) - k.nwToday));
+    k.dueShow = Math.min(k.due, Math.max(0, st.revPerDay - k.revToday));
+  }
+  return m;
+}
+function buildQueue(deckIds, now) {
+  const st = S(), today = dayIdx(now), t0 = dayStart(today), t1 = dayStart(today + 1);
+  const randomNew = st.newOrder !== 'added', newSort = randomNew ? byNewRandom : byNew;
+  const set = new Set(deckIds), per = {}, news = {}, revs = {}, carry = {};
+  let lNow = null, lSoon = null, lLater = null, lrnCount = 0;
+  forEachCard((n, nid, ord, c) => {
+    const dk = n.dk;
+    if (!set.has(dk)) return;
+    const k = per[dk] || (per[dk] = { nwToday: 0, revToday: 0 });
+    if (c.fr >= t0) k.nwToday++; else if (c.lr >= t0) k.revToday++;
+    if (c.sus || (c.bur && c.bur > now)) return;
+    const q = c.q || 0, ref = { nid, ord, n, c, t: 0, k: 0 };
+    if (q === 0) { if (randomNew) ref.t = hash32(nid + ord + today); (news[dk] || (news[dk] = [])).push(ref); }
+    else if (q === 2) {
+      if (c.d <= now) { ref.t = hash32(nid + ord + today); ref.k = dayIdx(c.d); (revs[dk] || (revs[dk] = [])).push(ref); }
+    } else {
+      if (c.d < t1) lrnCount++;
+      if (c.d <= now && (c.lr || 0) < t0) {
+        // Left over from an earlier day: its old minutes-long step means nothing now, so shuffle it in with today's cards.
+        ref.t = hash32(nid + ord + today); ref.k = today; (carry[dk] || (carry[dk] = [])).push(ref);
+      } else if (c.d <= now) { if (!lNow || c.d < lNow.c.d) lNow = ref; }
+      else if (c.d <= now + LEARN_AHEAD) { if (!lSoon || c.d < lSoon.c.d) lSoon = ref; }
+      else if (c.d < t1 && (!lLater || c.d < lLater.c.d)) lLater = ref;
+    }
+  });
+  let N = [], R = [], C = [];
+  for (const dk of deckIds) {
+    const k = per[dk] || { nwToday: 0, revToday: 0 };
+    const nl = Math.max(0, st.newPerDay + extraNew(today, dk) - k.nwToday);
+    const rl = Math.max(0, st.revPerDay - k.revToday);
+    if (news[dk] && nl) N = N.concat(news[dk].sort(newSort).slice(0, nl));
+    if (revs[dk] && rl) R = R.concat(revs[dk].sort(byDue).slice(0, rl));
+    if (carry[dk]) C = C.concat(carry[dk]);
+  }
+  if (deckIds.length > 1) N.sort(newSort);
+  const reviews = R.length;
+  R = R.concat(C).sort(byDue);
+  return { N, R, lNow, lSoon, lLater, counts: { n: N.length, l: lrnCount, r: reviews } };
+}
+
+/* ---------- history and stats ---------- */
+function histDay(i) { const h = state.profile.hist[String(i)]; return isObj(h) ? h : { c: 0, ms: 0 }; }
+function streakDays(now) {
+  let d = dayIdx(now), n = 0;
+  if (!(histDay(d).c > 0)) d--;
+  while (histDay(d).c > 0) { n++; d--; }
+  return n;
+}
+function bumpHist(at, ms, dc) {
+  const key = String(dayIdx(at)), cur = histDay(key);
+  mutProfile({ hist: { [key]: { c: Math.max(0, (cur.c || 0) + dc), ms: Math.max(0, Math.round((cur.ms || 0) + ms)) } } });
+}
+function collectStats(now) {
+  const today = dayIdx(now), fc = new Array(14).fill(0);
+  const c = { nw: 0, lrn: 0, young: 0, mature: 0, sus: 0, total: 0 };
+  let rSum = 0, rN = 0;
+  forEachCard((n, nid, ord, cd) => {
+    c.total++;
+    if (cd.sus) { c.sus++; return; }
+    const q = cd.q || 0;
+    if (q === 0) { c.nw++; return; }
+    if (q === 2) { if ((cd.iv || 0) >= 21) c.mature++; else c.young++; } else c.lrn++;
+    const di = Math.max(0, dayIdx(cd.d || now) - today);
+    if (di < 14) fc[di]++;
+    if (q === 2 && cd.s && cd.lr) { rSum += retr(Math.max(0, today - dayIdx(cd.lr)), cd.s); rN++; }
+  });
+  return { counts: c, forecast: fc, recall: rN ? rSum / rN : null };
+}
+function dueTomorrow(deckId, now) {
+  const today = dayIdx(now), t1 = dayStart(today + 1), t2 = dayStart(today + 2);
+  let n = 0;
+  forEachCard((note, nid, ord, c) => {
+    if (deckId && note.dk !== deckId) return;
+    if (c.sus || !c.q) return;
+    if (c.d >= t1 && c.d < t2) n++;
+  });
+  return n;
+}
+
+/* ---------- write queue (one write at a time, bursts merged) ---------- */
+function enqueue(key, patch, set) {
+  if (store.mode === 'local') { scheduleLocalSave(); return; }
+  if (store.mode !== 'db') return;
+  const e = queue.get(key);
+  if (e) { deepMerge(e.patch, patch); if (set) e.set = true; }
+  else queue.set(key, { patch: clone(patch), set: !!set });
+  scheduleFlush(450);
+}
+function scheduleFlush(ms) { clearTimeout(flushTimer); flushTimer = setTimeout(flush, ms); }
+const keyPath = key => key === 'P' ? store.base : store.base + '/chunks/' + key.slice(2);
+const keyExists = key => key === 'P' ? store.profileExists : store.remoteChunks.has(key.slice(2));
+const keyBody = key => key === 'P' ? clone(state.profile) : clone(state.chunks[key.slice(2)] || { notes: {} });
+function requeue(key, e) {
+  const newer = queue.get(key);
+  if (newer) { deepMerge(e.patch, newer.patch); e.set = e.set || newer.set; }
+  const rest = Array.from(queue.entries()).filter(([k]) => k !== key);
+  queue.clear();
+  queue.set(key, e);
+  for (const [k, v] of rest) queue.set(k, v);
+}
+async function flush() {
+  flushTimer = 0;
+  if (writing || store.mode !== 'db') return;
+  writing = true;
+  try {
+    while (queue.size && store.mode === 'db') {
+      let key = null;
+      for (const k of queue.keys()) {
+        if (k === 'P' && !store.profileConfirmed && !store.profileExists) continue; // never overwrite an unread profile
+        key = k; break;
+      }
+      if (!key) break;
+      const e = queue.get(key);
+      queue.delete(key);
+      inflight = Object.assign({ key }, e);
+      try {
+        const ref = store.db.doc(keyPath(key));
+        if (e.set || e.forceSet || !keyExists(key)) {
+          await ref.set(keyBody(key));
+          if (key === 'P') store.profileExists = true; else store.remoteChunks.add(key.slice(2));
+        } else {
+          await ref.update(e.patch);
+        }
+        retryDelay = 0;
+        if (store.status === 'offline' || store.status === 'error') setStatus('ok');
+      } catch (err) {
+        const code = err && err.code;
+        if (code === 'invalid_argument' && !e.forceSet) { e.forceSet = true; requeue(key, e); continue; }
+        if (code === 'quota_exceeded') { setStatus('error'); toastOnce('quota', 'Your storage is full. Delete some cards or export a backup.'); continue; }
+        if (code === 'invalid_argument' || code === 'revoked' || code === 'not_granted' || code === 'capability_disabled' || code === 'capability_removed') {
+          requeue(key, e); fallbackToLocal(); break;
+        }
+        requeue(key, e);
+        setStatus('offline');
+        retryDelay = Math.min(30000, retryDelay ? retryDelay * 2 : 1500);
+        scheduleFlush(retryDelay);
+        break;
+      } finally { inflight = null; }
+    }
+  } finally { writing = false; }
+  if (queue.size && !flushTimer && store.mode === 'db') scheduleFlush(store.profileConfirmed ? 450 : 2000);
+}
+function setStatus(s, reason) {
+  store.status = s;
+  if (reason != null) store.reason = reason;
+  const el = document.getElementById('sync');
+  if (el) el.textContent = syncText();
+}
+function syncText() {
+  switch (store.status) {
+    case 'local': return ghStatusText();
+    case 'offline': return 'Can’t reach your account right now. Changes will save when you’re back online.';
+    case 'error': return 'Your last change couldn’t be saved.';
+    default: return store.mode === 'db' && store.profileConfirmed && store.chunksConfirmed && ui.route.name === 'home' ? 'Synced with your Claude account.' : '';
+  }
+}
+
+/* ---------- live data from the account ---------- */
+function reapply(key, target) {
+  if (inflight && inflight.key === key) deepMerge(target, inflight.patch);
+  const e = queue.get(key);
+  if (e) deepMerge(target, e.patch);
+}
+function onProfileSnap(snap) {
+  store.gotP = true;
+  const meta = snap.metadata || {};
+  if (!meta.fromCache) store.profileConfirmed = true;
+  if (snap.exists) store.profileExists = true;
+  const p = snap.exists ? clone(snap.data()) : {};
+  reapply('P', p);
+  state.profile = normProfile(p);
+  if (store.profileConfirmed && queue.has('P')) scheduleFlush(60);
+  afterSnapshot();
+}
+function applyChunk(d) {
+  const data = d.data();
+  if (!isObj(data)) return;
+  const ch = clone(data);
+  if (!isObj(ch.notes)) ch.notes = {};
+  reapply('C:' + d.id, ch);
+  state.chunks[d.id] = ch;
+  store.remoteChunks.add(d.id);
+  sizeCache.delete(d.id);
+}
+function onChunksSnap(qs) {
+  store.gotC = true;
+  const meta = qs.metadata || {};
+  let changes = null;
+  try { changes = qs.docChanges(); } catch (e) { changes = null; }
+  if (changes) {
+    for (const ch of changes) {
+      const id = ch.doc.id;
+      if (ch.type === 'removed') {
+        if (!queue.has('C:' + id)) { delete state.chunks[id]; store.remoteChunks.delete(id); sizeCache.delete(id); }
+      } else applyChunk(ch.doc);
+    }
+  } else for (const d of qs.docs || []) applyChunk(d);
+  for (const d of qs.docs || []) store.chunkMeta[d.id] = d.metadata || meta;
+  if (!meta.fromCache) store.chunksConfirmed = true;
+  rebuildIndex();
+  afterSnapshot();
+}
+function afterSnapshot() {
+  const confirmed = store.profileConfirmed && store.chunksConfirmed;
+  if (!state.loaded) {
+    const hasData = decks().length > 0 || state.index.size > 0;
+    if (store.gotP && store.gotC && (confirmed || hasData)) {
+      state.loaded = true;
+      if (confirmed) clearTimeout(store.loadTimer);
+      route(true);
+      if (confirmed) { maybeCompactSoon(); maybeOfferLocal(); }
+    }
+    return;
+  }
+  if (confirmed) {
+    clearTimeout(store.loadTimer);
+    if (store.status === 'offline' && !queue.size) setStatus('ok');
+    maybeCompactSoon();
+    maybeOfferLocal();
+  }
+  scheduleRefresh();
+}
+
+/* ---------- this-device storage ---------- */
+function lsLoad(key = LS_KEY) {
+  try { const raw = localStorage.getItem(key); if (!raw) return null; const v = JSON.parse(raw); return isObj(v) ? v : null; }
+  catch (e) { return null; }
+}
+function lsSave() {
+  lsTimer = 0;
+  try { localStorage.setItem(LS_KEY, JSON.stringify({ v: 1, saved: Date.now(), profile: state.profile, chunks: state.chunks })); fileCopySchedule(); }
+  catch (e) { toastOnce('ls', 'Couldn’t save on this device. Storage may be full, so export a backup from Settings.'); }
+}
+function scheduleLocalSave() { clearTimeout(lsTimer); lsTimer = setTimeout(lsSave, 300); ghChanged(); }
+function startLocal(reason) {
+  store.mode = 'local';
+  const local = lsLoad();
+  if (local) { state.profile = normProfile(local.profile); state.chunks = isObj(local.chunks) ? local.chunks : {}; }
+  rebuildIndex();
+  setStatus('local', reason || '');
+  clearTimeout(store.loadTimer);
+  state.loaded = true;
+  route(true);
+}
+function fallbackToLocal() {
+  if (store.mode === 'local') return;
+  for (const u of store.unsub) { try { u(); } catch (e) { /* ignore */ } }
+  store.unsub = [];
+  store.mode = 'local';
+  queue.clear();
+  lsSave();
+  setStatus('local', 'Couldn’t reach your account, so changes are saved on this device for now.');
+  toast('Saving on this device for now');
+  scheduleRefresh();
+}
+
+/* ---------- tidy up deleted entries ---------- */
+let compactTimer = 0;
+function maybeCompactSoon() { if (compactTimer) return; compactTimer = setTimeout(() => { compactTimer = 0; compactChunks(); }, 4000); }
+function compactChunks() {
+  for (const cid of Object.keys(state.chunks)) {
+    const notes = (state.chunks[cid] || {}).notes || {};
+    let dead = 0, total = 0;
+    for (const nid in notes) {
+      total++;
+      const n = notes[nid];
+      if (!isObj(n) || n.del) { dead++; continue; }
+      for (const o in (n.cards || {})) if (!isObj(n.cards[o]) || n.cards[o].del) dead++;
+    }
+    if (!dead || (dead < 25 && dead / Math.max(1, total) < 0.3)) continue;
+    const key = 'C:' + cid;
+    if (store.mode === 'db') {
+      const m = store.chunkMeta[cid];
+      if (!store.remoteChunks.has(cid) || !m || m.fromCache || m.hasPendingWrites || queue.has(key) || (inflight && inflight.key === key)) continue;
+    } else if (store.mode !== 'local') return;
+    for (const nid of Object.keys(notes)) {
+      const n = notes[nid];
+      if (!isObj(n) || n.del) { delete notes[nid]; continue; }
+      for (const o of Object.keys(n.cards || {})) if (!isObj(n.cards[o]) || n.cards[o].del) delete n.cards[o];
+    }
+    sizeCache.delete(cid);
+    enqueue(key, {}, true);
+    return;
+  }
+}
+
+/* ---------- merging a backup or this device's cards ---------- */
+function fullCard(c, cur) {
+  const out = clone(c) || {};
+  for (const k of Object.keys(cur || {})) if (!(k in out)) out[k] = null;
+  return out;
+}
+function mergeData(src) {
+  const pick = k => isObj(src[k]) ? src[k] : (isObj(src.profile) && isObj(src.profile[k]) ? src.profile[k] : null);
+  const decksIn = pick('decks') || {}, notesIn = isObj(src.notes) ? src.notes : notesFromChunks(src.chunks);
+  const hadDecks = decks().length > 0;
+  let added = 0, updated = 0, fallbackDeck = null;
+  for (const [id, d] of Object.entries(decksIn)) {
+    if (!isObj(d) || d.del || typeof d.name !== 'string' || !/^[A-Za-z0-9_-]{1,80}$/.test(id)) continue;
+    if (!deckById(id)) mutProfile({ decks: { [id]: { name: cleanName(d.name), c: d.c || Date.now(), del: null } } });
+  }
+  for (const [nid, n0] of Object.entries(notesIn)) {
+    if (!isObj(n0) || n0.del || !/^[A-Za-z0-9_-]{1,80}$/.test(nid)) continue;
+    const n = clone(n0);
+    n.k = noteKind(n); n.f = String(n.f || ''); n.b = String(n.b || '');
+    if (!deckById(n.dk)) { fallbackDeck = fallbackDeck || createDeck('Restored cards'); n.dk = fallbackDeck; }
+    const rec = state.index.get(nid);
+    if (!rec) {
+      if (!isObj(n.cards)) n.cards = {};
+      for (const o of Object.keys(n.cards)) if (!isObj(n.cards[o]) || n.cards[o].del) delete n.cards[o];
+      if (!Object.keys(n.cards).length) for (const o of cardOrds(n.k, n.f, n.b)) n.cards[o] = { q: 0 };
+      insertNote(nid, n);
+      added++;
+      continue;
+    }
+    const cur = rec.note, patch = {}, cp = {};
+    if ((n.m || 0) > (cur.m || 0)) Object.assign(patch, { f: n.f, b: n.b, k: n.k, dk: n.dk, tg: n.tg || '', m: n.m });
+    for (const [o, c] of Object.entries(n.cards || {})) {
+      if (!isObj(c) || c.del) continue;
+      const cc = cur.cards && cur.cards[o];
+      if (!isObj(cc) || cc.del || (c.lr || 0) > (cc.lr || 0)) cp[o] = fullCard(c, cc);
+    }
+    if (Object.keys(cp).length) patch.cards = cp;
+    if (Object.keys(patch).length) { mutChunk(rec.cid, { notes: { [nid]: patch } }); updated++; }
+  }
+  const histIn = pick('hist');
+  if (histIn) {
+    const hp = {};
+    for (const [k, v] of Object.entries(histIn)) {
+      if (!isObj(v) || !/^\d+$/.test(k)) continue;
+      const cur = state.profile.hist[k];
+      if (!isObj(cur) || (v.c || 0) > (cur.c || 0)) hp[k] = { c: Number(v.c) || 0, ms: Number(v.ms) || 0 };
+    }
+    if (Object.keys(hp).length) mutProfile({ hist: hp });
+  }
+  const setIn = pick('settings');
+  if (!hadDecks && setIn) mutProfile({ settings: sanitizeSettings(setIn) });
+  rebuildIndex();
+  return { added, updated };
+}
+function maybeOfferLocal() {
+  if (store.offerChecked || store.mode !== 'db') return;
+  store.offerChecked = true;
+  const local = lsLoad();
+  if (!local) return;
+  let novel = 0;
+  for (const [nid, n] of Object.entries(notesFromChunks(local.chunks))) {
+    const r = state.index.get(nid);
+    if (!r) { novel++; continue; }
+    for (const [o, c] of Object.entries(n.cards || {})) {
+      const cc = r.note.cards && r.note.cards[o];
+      if (isObj(c) && !c.del && (!isObj(cc) || (c.lr || 0) > (cc.lr || 0))) { novel++; break; }
+    }
+  }
+  if (novel) { ui.localOffer = { data: local, count: novel }; scheduleRefresh(); }
+}
+function acceptLocal() {
+  const o = ui.localOffer;
+  if (!o) return;
+  const r = mergeData(o.data);
+  ui.localOffer = null;
+  try { localStorage.removeItem(LS_KEY); } catch (e) { /* ignore */ }
+  render();
+  toast(`Added ${fmtNum(r.added)} and updated ${fmtNum(r.updated)}`);
+}
+function dismissLocal() {
+  ui.localOffer = null;
+  try { localStorage.setItem(LS_OLD, localStorage.getItem(LS_KEY) || ''); localStorage.removeItem(LS_KEY); } catch (e) { /* ignore */ }
+  render();
+}
+
+/* ---------- GitHub sync: cards live in a file in your private repository ---------- */
+const GH_KEY = 'flashcards-github-v1';
+const gh = { cfg: null, sha: null, busy: false, again: false, ver: 0, firstDirty: 0, timer: 0, status: 'off', error: '', lastSync: 0, merging: false };
+const ghReady = () => !!(gh.cfg && gh.cfg.token && gh.cfg.owner && gh.cfg.repo);
+function ghLoad() {
+  try { const v = JSON.parse(localStorage.getItem(GH_KEY) || 'null'); gh.cfg = isObj(v) ? v : null; } catch (e) { gh.cfg = null; }
+  gh.sha = (gh.cfg && gh.cfg.sha) || null;
+  gh.lastSync = (gh.cfg && gh.cfg.lastSync) || 0;
+}
+function ghSaveCfg() {
+  try {
+    if (gh.cfg) { gh.cfg.sha = gh.sha; gh.cfg.lastSync = gh.lastSync; localStorage.setItem(GH_KEY, JSON.stringify(gh.cfg)); }
+    else localStorage.removeItem(GH_KEY);
+  } catch (e) { /* storage full or blocked */ }
+}
+function ghParseRepo(v) {
+  const t = String(v || '').trim().replace(/^https?:\/\/(www\.)?github\.com\//i, '').replace(/\.git$/i, '').replace(/\/+$/, '');
+  const m = t.match(/^([A-Za-z0-9][A-Za-z0-9-]{0,38})\/([A-Za-z0-9._-]{1,100})$/);
+  return m ? { owner: m[1], repo: m[2] } : null;
+}
+const ghRepoPath = () => '/repos/' + encodeURIComponent(gh.cfg.owner) + '/' + encodeURIComponent(gh.cfg.repo);
+const ghFilePath = () => ghRepoPath() + '/contents/' + String(gh.cfg.path || 'cards.json').split('/').map(encodeURIComponent).join('/');
+function ghFetch(method, path, body) {
+  const headers = { Authorization: 'Bearer ' + gh.cfg.token, Accept: 'application/vnd.github+json' };
+  if (body) headers['Content-Type'] = 'application/json';
+  return fetch('https://api.github.com' + path, { method, headers, cache: 'no-store', body: body ? JSON.stringify(body) : undefined });
+}
+async function ghError(res) {
+  let msg = '';
+  try { msg = (await res.json()).message || ''; } catch (e) { /* no details */ }
+  const err = new Error(msg);
+  err.status = res.status;
+  return err;
+}
+function ghErrorText(e) {
+  const st = e && e.status;
+  if (st === 401) return 'GitHub didn’t accept the token. Make a new one and connect again.';
+  if (st === 403) return /rate limit/i.test(e.message || '') ? 'GitHub is pausing requests for a while. Your cards are safe on this device.' : 'The token can’t save to that repository. Give it Contents: Read and write.';
+  if (st === 404) return 'Couldn’t find that repository, or the token can’t open it.';
+  if (st === 409) return 'Your cards changed on two devices at once. Tap Sync now to finish.';
+  if (!st) return 'Can’t reach GitHub right now. Your cards are safe on this device.';
+  return 'GitHub sync didn’t work (' + st + '). Your cards are safe on this device.';
+}
+function b64encode(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+function b64decode(b64) {
+  const bin = atob(String(b64 || '').replace(/\s/g, ''));
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+// Same data always gives the same text, so an unchanged file is never saved again.
+function stable(v) {
+  if (Array.isArray(v)) return '[' + v.map(stable).join(',') + ']';
+  if (isObj(v)) return '{' + Object.keys(v).filter(k => v[k] !== undefined).sort().map(k => JSON.stringify(k) + ':' + stable(v[k])).join(',') + '}';
+  return JSON.stringify(v === undefined ? null : v);
+}
+async function ghGet() {
+  const res = await ghFetch('GET', ghFilePath());
+  if (res.status === 404) return { exists: false };
+  if (!res.ok) throw await ghError(res);
+  const j = await res.json();
+  let text;
+  if (j.encoding === 'base64' && j.content) text = b64decode(j.content);
+  else {
+    // Files over 1 MB come through the blob API instead.
+    const r2 = await ghFetch('GET', ghRepoPath() + '/git/blobs/' + j.sha);
+    if (!r2.ok) throw await ghError(r2);
+    text = b64decode((await r2.json()).content);
+  }
+  let data = null;
+  try { data = JSON.parse(text); } catch (e) { data = null; }
+  return { exists: true, sha: j.sha, data };
+}
+async function ghPut(text, sha) {
+  const body = { message: 'Update flashcards', content: b64encode(text) };
+  if (sha) body.sha = sha;
+  const res = await ghFetch('PUT', ghFilePath(), body);
+  if (res.status === 409 || res.status === 422) return { conflict: true };
+  if (!res.ok) throw await ghError(res);
+  return { sha: (await res.json()).content.sha };
+}
+function syncPayload() {
+  const notes = {}, cutoff = Date.now() - 180 * 864e5;
+  for (const ch of Object.values(state.chunks)) {
+    for (const [nid, n] of Object.entries((ch && ch.notes) || {})) {
+      if (!isObj(n) || (n.del && (n.m || 0) < cutoff)) continue;   // forget deletions after six months
+      if (!notes[nid] || (n.m || 0) >= (notes[nid].m || 0)) notes[nid] = n;
+    }
+  }
+  const p = state.profile;
+  return { app: 'flashcards', v: 2, profile: { decks: p.decks, settings: p.settings, settingsM: p.settingsM || 0, hist: p.hist, extra: p.extra }, notes };
+}
+// Combine what's on GitHub with this device: newest edit wins for each card's text, newest answer wins for its progress.
+function mergeRemote(data) {
+  if (!isObj(data) || data.app !== 'flashcards') return false;
+  let changed = false;
+  gh.merging = true;
+  try {
+    const rp = isObj(data.profile) ? data.profile : {};
+    for (const [id, rd] of Object.entries(isObj(rp.decks) ? rp.decks : {})) {
+      if (!isObj(rd) || !/^[A-Za-z0-9_-]{1,80}$/.test(id)) continue;
+      const ld = state.profile.decks[id], rt = rd.m || rd.c || 0, lt = ld ? (ld.m || ld.c || 0) : -1;
+      if (!ld || rt > lt) {
+        mutProfile({ decks: { [id]: { name: typeof rd.name === 'string' ? rd.name : ((ld && ld.name) || 'Deck'), c: rd.c || Date.now(), m: rt, del: rd.del ? 1 : null } } });
+        changed = true;
+      }
+    }
+    if ((rp.settingsM || 0) > (state.profile.settingsM || 0) && isObj(rp.settings)) {
+      mutProfile({ settings: sanitizeSettings(rp.settings), settingsM: rp.settingsM });
+      changed = true;
+    }
+    if (isObj(rp.hist)) {
+      const hp = {};
+      for (const [k, v] of Object.entries(rp.hist)) {
+        if (!isObj(v) || !/^\d+$/.test(k)) continue;
+        const cur = state.profile.hist[k];
+        if (!isObj(cur) || (v.c || 0) > (cur.c || 0)) hp[k] = { c: Number(v.c) || 0, ms: Number(v.ms) || 0 };
+      }
+      if (Object.keys(hp).length) { mutProfile({ hist: hp }); changed = true; }
+    }
+    if (isObj(rp.extra)) {
+      const ep = {};
+      for (const [day, decksMap] of Object.entries(rp.extra)) {
+        if (!isObj(decksMap) || !/^\d+$/.test(day)) continue;
+        const cur = isObj(state.profile.extra[day]) ? state.profile.extra[day] : {};
+        for (const [dk, n] of Object.entries(decksMap)) if ((Number(n) || 0) > (Number(cur[dk]) || 0)) (ep[day] || (ep[day] = {}))[dk] = Number(n);
+      }
+      if (Object.keys(ep).length) { mutProfile({ extra: ep }); changed = true; }
+    }
+    const local = new Map();
+    for (const [cid, ch] of Object.entries(state.chunks)) {
+      for (const [nid, n] of Object.entries((ch && ch.notes) || {})) {
+        if (isObj(n) && (!local.has(nid) || (n.m || 0) >= (local.get(nid).note.m || 0))) local.set(nid, { cid, note: n });
+      }
+    }
+    for (const [nid, rn] of Object.entries(isObj(data.notes) ? data.notes : {})) {
+      if (!isObj(rn) || !/^[A-Za-z0-9_-]{1,80}$/.test(nid)) continue;
+      const loc = local.get(nid);
+      if (!loc) { insertNote(nid, clone(rn)); changed = true; continue; }
+      const ln = loc.note, patch = {}, newer = (rn.m || 0) > (ln.m || 0);
+      if (newer) {
+        for (const key of ['dk', 'k', 'f', 'b', 'tg', 'gu', 'c']) if (rn[key] !== undefined && rn[key] !== ln[key]) patch[key] = rn[key];
+        if (!!rn.del !== !!ln.del) patch.del = rn.del ? 1 : null;
+        patch.m = rn.m;
+      }
+      const cp = {};
+      for (const [o, rc] of Object.entries(isObj(rn.cards) ? rn.cards : {})) {
+        if (!isObj(rc)) continue;
+        const lc = ln.cards && ln.cards[o];
+        if (!isObj(lc) || (rc.lr || 0) > (lc.lr || 0) || (newer && !!rc.del !== !!lc.del)) cp[o] = fullCard(rc, lc);
+      }
+      if (Object.keys(cp).length) patch.cards = cp;
+      if (Object.keys(patch).length) { mutChunk(loc.cid, { notes: { [nid]: patch } }); changed = true; }
+    }
+  } finally { gh.merging = false; }
+  if (changed) rebuildIndex();
+  return changed;
+}
+function ghChanged() {
+  if (gh.merging || !ghReady()) return;
+  gh.ver++;
+  if (!gh.firstDirty) gh.firstDirty = Date.now();
+  // Save about 20 seconds after you stop, and at least every 2 minutes while you study.
+  ghSchedule(Date.now() - gh.firstDirty > 120000 ? 0 : 20000);
+}
+function ghSchedule(ms) { if (!ghReady()) return; clearTimeout(gh.timer); gh.timer = setTimeout(ghSync, ms); }
+async function ghSync() {
+  if (!ghReady()) return;
+  if (gh.busy) { gh.again = true; return; }
+  gh.busy = true;
+  clearTimeout(gh.timer);
+  ghPaint('syncing');
+  try {
+    let done = false;
+    for (let attempt = 0; attempt < 4 && !done; attempt++) {
+      const remote = await ghGet();
+      if (remote.exists && remote.data && mergeRemote(remote.data)) scheduleRefresh();
+      gh.sha = remote.exists ? remote.sha : null;
+      const ver = gh.ver, text = stable(syncPayload());
+      if (remote.exists && remote.data && text === stable(remote.data)) { if (gh.ver === ver) gh.firstDirty = 0; done = true; break; }
+      const put = await ghPut(text, gh.sha);
+      if (put.conflict) continue;   // another device saved at the same moment: fetch again and combine
+      gh.sha = put.sha;
+      if (gh.ver === ver) gh.firstDirty = 0;
+      done = true;
+    }
+    if (!done) throw Object.assign(new Error('conflict'), { status: 409 });
+    gh.lastSync = Date.now();
+    gh.error = '';
+    ghSaveCfg();
+    if (lsTimer) { clearTimeout(lsTimer); lsSave(); }
+    ghPaint('ok');
+  } catch (e) {
+    gh.error = ghErrorText(e);
+    ghPaint('error');
+  } finally {
+    gh.busy = false;
+    if (gh.again) { gh.again = false; ghSchedule(1500); }
+  }
+}
+function agoText(t) {
+  const sec = Math.round((Date.now() - t) / 1000);
+  if (sec < 60) return 'just now';
+  const m = Math.round(sec / 60);
+  if (m < 60) return m + ' ' + plural(m, 'minute') + ' ago';
+  const h = Math.round(m / 60);
+  if (h < 48) return h + ' ' + plural(h, 'hour') + ' ago';
+  return 'on ' + new Date(t).toLocaleDateString();
+}
+function ghStatusText() {
+  if (!ghReady()) return 'Saved on this device only. Connect GitHub in Settings to keep your phone and computer in sync.';
+  if (gh.status === 'syncing') return 'Syncing with GitHub…';
+  if (gh.status === 'error') return gh.error;
+  if (gh.lastSync) return 'Synced with GitHub ' + agoText(gh.lastSync) + '.';
+  return 'Connected to GitHub.';
+}
+const syncWarn = () => store.mode === 'local' && (!ghReady() || gh.status === 'error');
+function ghPaint(status) {
+  if (status) gh.status = status;
+  const el = document.getElementById('sync');
+  if (el) { el.textContent = syncText(); el.classList.toggle('warn', syncWarn()); }
+  const st = document.getElementById('gh-status');
+  if (st) st.textContent = ghStatusText();
+}
+async function ghConnect() {
+  const repo = ghParseRepo(($('#gh-repo') || {}).value), token = String(($('#gh-token') || {}).value || '').trim();
+  if (!repo) { toast('Type the repository as yourname/flashcards-data.'); return; }
+  if (!/^(github_pat_|ghp_)[A-Za-z0-9_]{20,}$/.test(token)) { toast('That doesn’t look like a GitHub token. It starts with github_pat_.'); return; }
+  gh.cfg = { owner: repo.owner, repo: repo.repo, path: 'cards.json', token };
+  gh.sha = null; gh.lastSync = 0;
+  ghPaint('syncing');
+  try {
+    const res = await ghFetch('GET', ghRepoPath());
+    if (!res.ok) throw await ghError(res);
+    const info = await res.json();
+    ghSaveCfg();
+    render();
+    if (info && info.private === false) toast('That repository is public, so anyone could see your cards. Make it private on GitHub.');
+    await ghSync();
+    if (gh.status === 'ok' && !(info && info.private === false)) toast('Connected to GitHub');
+  } catch (e) {
+    gh.cfg = null;
+    ghSaveCfg();
+    gh.status = 'off';
+    render();
+    toast(ghErrorText(e));
+  }
+}
+function ghSettingsHtml() {
+  if (store.mode !== 'local') return '';
+  if (ghReady()) {
+    return `<section class="group"><h2>Sync with GitHub</h2>
+      <p class="lede">Connected to ${esc(gh.cfg.owner + '/' + gh.cfg.repo)}. <span id="gh-status">${esc(ghStatusText())}</span></p>
+      <div class="stack"><button class="btn primary" data-act="gh-sync">Sync now</button><button class="btn" data-act="gh-disconnect">Disconnect this device</button></div></section>`;
+  }
+  return `<section class="group"><h2>Sync with GitHub</h2>
+    <p class="lede">Keep your cards in a private GitHub repository so your phone and computer stay in sync. The setup guide shows how to get these two things.</p>
+    <div class="form">
+      <label class="fld"><span class="lbl">Repository</span><input type="text" id="gh-repo" placeholder="yourname/flashcards-data" autocapitalize="off" autocomplete="off" spellcheck="false"></label>
+      <label class="fld"><span class="lbl">Access token</span><input type="password" id="gh-token" placeholder="github_pat_…" autocapitalize="off" autocomplete="off" spellcheck="false"></label>
+      <button class="btn primary" data-act="gh-connect">Connect</button>
+    </div></section>`;
+}
+function ghBoot() {
+  ghLoad();
+  ghPaint();
+  if (ghReady()) ghSync();
+  fileBoot();
+  setInterval(() => {
+    if (ghReady() && document.visibilityState === 'visible' && !gh.busy && Date.now() - gh.lastSync > 5 * 60000) ghSync();
+    else ghPaint();
+  }, 60000);
+}
+
+/* ---------- a copy in a file on this computer (Chrome and Edge) ---------- */
+const fileCopy = { handle: null, name: '', state: 'off', timer: 0 };
+const canFileCopy = () => typeof window.showSaveFilePicker === 'function' && !isTouch();
+function idbOpen() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open('flashcards-files', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('kv');
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+async function idbDo(mode, fn) {
+  const db = await idbOpen();
+  return new Promise((res, rej) => {
+    const tx = db.transaction('kv', mode), req = fn(tx.objectStore('kv'));
+    tx.oncomplete = () => res(req && req.result);
+    tx.onerror = () => rej(tx.error);
+  });
+}
+async function fileBoot() {
+  if (!canFileCopy()) return;
+  try {
+    const h = await idbDo('readonly', st => st.get('copy'));
+    if (h) {
+      fileCopy.handle = h; fileCopy.name = h.name;
+      fileCopy.state = (await h.queryPermission({ mode: 'readwrite' })) === 'granted' ? 'on' : 'paused';
+    }
+  } catch (e) { /* no saved file */ }
+  fileCopyPaint();
+}
+function fileCopySchedule() {
+  if (!fileCopy.handle || fileCopy.state !== 'on') return;
+  clearTimeout(fileCopy.timer);
+  fileCopy.timer = setTimeout(fileCopyWrite, 4000);
+}
+async function fileCopyWrite() {
+  const h = fileCopy.handle;
+  if (!h) return;
+  try {
+    if ((await h.queryPermission({ mode: 'readwrite' })) !== 'granted') { fileCopy.state = 'paused'; fileCopyPaint(); return; }
+    const w = await h.createWritable();
+    await w.write(stable(syncPayload()));
+    await w.close();
+    fileCopy.state = 'on';
+  } catch (e) { fileCopy.state = 'paused'; }
+  fileCopyPaint();
+}
+async function filePick() {
+  try {
+    const h = await window.showSaveFilePicker({ suggestedName: 'flashcards-copy.json', types: [{ description: 'Flashcards copy', accept: { 'application/json': ['.json'] } }] });
+    fileCopy.handle = h; fileCopy.name = h.name; fileCopy.state = 'on';
+    await idbDo('readwrite', st => st.put(h, 'copy'));
+    await fileCopyWrite();
+    toast('Saving a copy to ' + h.name);
+  } catch (e) { if (!e || e.name !== 'AbortError') toast('Couldn’t use that file. Try another folder.'); }
+  render();
+}
+async function fileAllow() {
+  const h = fileCopy.handle;
+  if (!h) return;
+  try { if ((await h.requestPermission({ mode: 'readwrite' })) === 'granted') { fileCopy.state = 'on'; await fileCopyWrite(); } } catch (e) { /* still paused */ }
+  render();
+}
+async function fileStop() {
+  fileCopy.handle = null; fileCopy.name = ''; fileCopy.state = 'off';
+  try { await idbDo('readwrite', st => st.delete('copy')); } catch (e) { /* nothing saved */ }
+  render();
+  toast('Stopped saving to the file');
+}
+function fileStatusText() {
+  if (!fileCopy.handle) return 'Keep an up-to-date copy of your cards in a file you choose, for example in Documents or OneDrive.';
+  if (fileCopy.state === 'paused') return 'Saving to ' + fileCopy.name + ' is paused until you allow it again.';
+  return 'Saving a copy to ' + fileCopy.name + ' after every change.';
+}
+function fileCopyPaint() { const el = document.getElementById('file-status'); if (el) el.textContent = fileStatusText(); }
+function fileSettingsHtml() {
+  if (store.mode !== 'local' || !canFileCopy()) return '';
+  return `<section class="group"><h2>Copy on this computer</h2>
+    <p class="lede" id="file-status">${esc(fileStatusText())}</p>
+    <div class="stack">${fileCopy.state === 'paused' ? '<button class="btn primary" data-act="file-allow">Allow saving to the file</button>' : ''}<button class="btn" data-act="file-pick">${fileCopy.handle ? 'Choose a different file' : 'Choose a file'}</button>${fileCopy.handle ? '<button class="btn ghost" data-act="file-stop">Stop saving to the file</button>' : ''}</div></section>`;
+}
+
+/* ---------- start up ---------- */
+async function boot() {
+  bindEvents();
+  render();
+  const c = window.claude;
+  if (!c || typeof c.use !== 'function') { startLocal(''); ghBoot(); return; }
+  try { store.dlPromise = Promise.resolve(c.use('downloads')).catch(() => null); } catch (e) { store.dlPromise = null; }
+  store.loadTimer = setTimeout(() => { store.slow = true; if (!state.loaded) render(); }, 9000);
+  let db = null, user = null;
+  try { [db, user] = await Promise.all([c.use('db'), c.use('user')]); } catch (e) { /* treated as unavailable */ }
+  if (!db || !user) { startLocal('Saved on this device only.'); return; }
+  let id = null;
+  try { id = await user.id(); } catch (e) { id = null; }
+  if (!id) { startLocal('Saved on this device only.'); return; }
+  let can = null;
+  try { can = await user.can('data.write'); } catch (e) { can = null; }
+  if (can === false) { startLocal('Saved on this device only, because this copy of the app is view-only for you.'); return; }
+  store.mode = 'db'; store.db = db; store.uid = id; store.base = 'data/users/' + id + '/fc';
+  subscribe();
+}
+function subscribe() {
+  clearTimeout(store.loadTimer);
+  store.loadTimer = setTimeout(() => {
+    if (!state.loaded) { store.slow = true; render(); }
+    else if (!(store.profileConfirmed && store.chunksConfirmed)) setStatus('offline');
+  }, 10000);
+  try {
+    store.unsub.push(store.db.doc(store.base).onSnapshot(onProfileSnap, onSubError));
+    store.unsub.push(store.db.collection(store.base + '/chunks').onSnapshot(onChunksSnap, onSubError));
+  } catch (e) { startLocal('Saved on this device only.'); }
+}
+function onSubError(err) {
+  if (store.mode !== 'db') return;
+  const code = err && err.code;
+  const stop = () => { for (const u of store.unsub) { try { u(); } catch (e) { /* ignore */ } } store.unsub = []; };
+  if (code === 'unavailable' && !store.resubscribed) { store.resubscribed = true; stop(); setTimeout(subscribe, 3000); return; }
+  if (!state.loaded) { stop(); startLocal('Saved on this device only.'); return; }
+  fallbackToLocal();
+}
+
+/* ---------- card faces ---------- */
+function clozeText(text, ord, side) {
+  return String(text || '').replace(CLOZE_RE, (all, n, ans, hint) => {
+    if (+n !== ord) return ans;
+    return side === 'q' ? '\uE002[' + (hint ? hint : '…') + ']\uE003' : '\uE000' + ans + '\uE001';
+  });
+}
+function cardFaces(n, ord) {
+  const o = +ord;
+  if (n.k === 'c') return { q: clozeText(n.f, o, 'q'), qa: clozeText(n.f, o, 'a'), a: n.b || '' };
+  if (n.k === 'r' && o === 1) return { q: n.b || '', qa: n.b || '', a: n.f || '' };
+  return { q: n.f || '', qa: n.f || '', a: n.b || '' };
+}
+const plainText = t => String(t || '').replace(CLOZE_RE, (a, n, ans) => ans).replace(/[\uE000-\uE003]/g, '').replace(/\*\*/g, '');
+function isShort(t) { const s = String(t || ''); return plainText(s).trim().length <= 60 && !/\n/.test(s) && !/\$\$|\\\[/.test(s); }
+const snippet = t => plainText(t).replace(/\s+/g, ' ').trim().slice(0, 160);
+const normFront = t => plainText(t).replace(/\s+/g, ' ').trim().toLowerCase();
+
+/* ---------- rich text: **bold**, line breaks, $math$, \(math\), $$display$$, \[display\] ---------- */
+function splitMath(text) {
+  const out = [];
+  let buf = '', i = 0;
+  const push = () => { if (buf) { out.push({ t: buf }); buf = ''; } };
+  while (i < text.length) {
+    const ch = text[i], nx = text[i + 1];
+    if (ch === '\\' && (nx === '(' || nx === '[')) {
+      const close = nx === '(' ? '\\)' : '\\]', j = text.indexOf(close, i + 2);
+      if (j > -1) { push(); out.push({ m: text.slice(i + 2, j), d: nx === '[' }); i = j + 2; continue; }
+    }
+    if (ch === '\\' && nx === '$') { buf += '$'; i += 2; continue; }
+    if (ch === '$') {
+      if (nx === '$') {
+        const j = text.indexOf('$$', i + 2);
+        if (j > i + 2) { push(); out.push({ m: text.slice(i + 2, j), d: true }); i = j + 2; continue; }
+      } else if (nx && !/\s/.test(nx)) {
+        // Inline $...$ only when it looks like math (so "$5 and $10" stays text).
+        let j = i + 1, found = -1;
+        while ((j = text.indexOf('$', j)) > -1) {
+          if (text[j - 1] === '\\') { j++; continue; }
+          if (!/\s/.test(text[j - 1]) && !/\d/.test(text[j + 1] || '')) { found = j; break; }
+          j++;
+        }
+        if (found > -1 && text.slice(i + 1, found).indexOf('\n\n') < 0) { push(); out.push({ m: text.slice(i + 1, found), d: false }); i = found + 1; continue; }
+      }
+    }
+    buf += ch; i++;
+  }
+  push();
+  return out;
+}
+function inlineHtml(s) {
+  let h = esc(s);
+  h = h.replace(/\*\*([^\n]+?)\*\*/g, '<strong>$1</strong>');
+  h = h.replace(/[\uE000\uE002]/g, '<span class="cz">').replace(/[\uE001\uE003]/g, '</span>');
+  return h.replace(/\n/g, '<br>');
+}
+function rich(text) {
+  if (!text) return '';
+  let out = '';
+  for (const t of splitMath(String(text))) {
+    if (t.m != null) {
+      const tex = t.m.replace(/[\uE000-\uE003]/g, '').trim();
+      out += `<span class="m" data-d="${t.d ? 1 : 0}" data-tex="${esc(tex)}">${esc(t.d ? '$$' + tex + '$$' : '$' + tex + '$')}</span>`;
+    } else out += inlineHtml(t.t);
+  }
+  return out;
+}
+let mjPromise = null, mjFailedAt = 0;
+function loadMathJax() {
+  if (mjPromise) return mjPromise;
+  mjPromise = new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('timeout')), 15000);
+    window.MathJax = {
+      startup: {
+        typeset: false,
+        ready: () => {
+          try {
+            window.MathJax.startup.defaultReady();
+            try { if (window.MathJax.svgStylesheet) document.head.appendChild(window.MathJax.svgStylesheet()); } catch (e) { /* fallback CSS covers it */ }
+            clearTimeout(timer); resolve(window.MathJax);
+          }
+          catch (e) { reject(e); }
+        },
+      },
+      tex: { inlineMath: [['$', '$']], displayMath: [['$$', '$$']], processEscapes: false },
+      // Long formulas break onto new lines instead of running off the card.
+      svg: { fontCache: 'local', displayOverflow: 'linebreak', linebreaks: { inline: true, width: '100%' } },
+      // Speech and braille need extra downloads a published page can't make; screen-reader text stays on.
+      // Only card math (class "m") is ever touched; everything else on the page is off-limits to MathJax.
+      loader: { load: ['a11y/assistive-mml'] },
+      options: { enableMenu: false, ignoreHtmlClass: 'mj-skip', processHtmlClass: 'm', menuOptions: { settings: { enrich: false, speech: false, braille: false, assistiveMml: true, collapsible: false } } },
+    };
+    document.body.classList.add('mj-skip');
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-svg.js';
+    s.async = true;
+    s.crossOrigin = 'anonymous';
+    s.onerror = () => { clearTimeout(timer); reject(new Error('load')); };
+    document.head.appendChild(s);
+  }).catch(e => { mjPromise = null; throw e; });
+  return mjPromise;
+}
+let mjQueue = Promise.resolve();
+async function typeset(root) {
+  const els = root ? Array.from(root.querySelectorAll('.m:not([data-done])')) : [];
+  if (!els.length || Date.now() - mjFailedAt < 60000) return;
+  let MJ;
+  try { MJ = await loadMathJax(); } catch (e) { mjFailedAt = Date.now(); return; }
+  // Typeset in place, one batch at a time, so MathJax can measure the card and break long lines to fit it.
+  mjQueue = mjQueue.then(async () => {
+    const live = els.filter(el => el.isConnected && !el.dataset.done);
+    if (!live.length) return;
+    for (const el of live) {
+      el.dataset.done = '1';
+      el.textContent = el.dataset.d === '1' ? '$$' + el.dataset.tex + '$$' : '$' + el.dataset.tex + '$';
+    }
+    try { MJ.typesetClear(); await MJ.typesetPromise(live); }
+    catch (e) { for (const el of live) el.dataset.done = 'err'; }
+  }).catch(() => {});
+  return mjQueue;
+}
+
+/* ---------- import ---------- */
+const SEPS = { auto: null, tab: '\t', comma: ',', semicolon: ';', pipe: '|', dash: ' - ' };
+function detectSep(body) {
+  const lines = body.split('\n').filter(l => l.trim()).slice(0, 30);
+  if (!lines.length) return '\t';
+  const share = ch => lines.filter(l => l.includes(ch)).length / lines.length;
+  if (share('\t') >= 0.5) return '\t';
+  if (share(';') >= 0.6) return ';';
+  if (share(',') >= 0.6) return ',';
+  if (share(' - ') >= 0.6) return ' - ';
+  if (share('|') >= 0.6) return '|';
+  return '\t';
+}
+function parseDelimited(text, sep) {
+  if (sep.length > 1) return text.split('\n').map(l => { const i = l.indexOf(sep); return i < 0 ? [l] : [l.slice(0, i), l.slice(i + sep.length)]; });
+  const rows = [];
+  let row = [], field = '', inQ = false, atStart = true;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (inQ) {
+      if (ch === '"') { if (text[i + 1] === '"') { field += '"'; i++; } else inQ = false; }
+      else field += ch;
+      continue;
+    }
+    if (ch === '"' && atStart) { inQ = true; atStart = false; continue; }
+    if (ch === sep) { row.push(field); field = ''; atStart = true; continue; }
+    if (ch === '\n') { row.push(field); rows.push(row); row = []; field = ''; atStart = true; continue; }
+    field += ch; atStart = false;
+  }
+  if (field !== '' || row.length) { row.push(field); rows.push(row); }
+  return rows;
+}
+function htmlToText(html) {
+  const s = String(html)
+    .replace(/<\s*br\s*\/?>/gi, '\n')
+    .replace(/<\/\s*(div|p|li|h[1-6]|tr|blockquote)\s*>/gi, '\n')
+    .replace(/<li[^>]*>/gi, '• ')
+    .replace(/<img[^>]*>/gi, ' [image] ')
+    .replace(/<\s*(b|strong)(\s[^>]*)?>/gi, '**')
+    .replace(/<\/\s*(b|strong)\s*>/gi, '**');
+  let t;
+  try { t = new DOMParser().parseFromString('<!doctype html><body>' + s, 'text/html').body.textContent || ''; }
+  catch (e) { t = s.replace(/<[^>]+>/g, ''); }
+  return t.replace(/\u00A0/g, ' ').replace(/\*\*\s*\*\*/g, '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+const stripMedia = t => String(t).replace(/\[sound:[^\]]*\]/g, '').trim();
+function parseImport(text, sepKey) {
+  text = String(text || '').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+  const trimmed = text.trim();
+  if (!trimmed) return null;
+  if (trimmed[0] === '{') {
+    try {
+      const j = JSON.parse(trimmed);
+      if (isObj(j) && j.app === 'flashcards' && isObj(j.notes)) return { backup: j, rows: [], hasDecks: false };
+    } catch (e) { /* not a backup */ }
+  }
+  const lines = text.split('\n'), cols = {};
+  let sep = null, html = null, start = 0;
+  while (start < lines.length && lines[start].startsWith('#')) {
+    const m = lines[start].match(/^#([a-z ]+):(.*)$/i);
+    if (m) {
+      const key = m[1].trim().toLowerCase(), val = m[2].trim();
+      if (key === 'separator') sep = { tab: '\t', comma: ',', semicolon: ';', pipe: '|', space: ' ', colon: ':' }[val.toLowerCase()] || val.charAt(0) || null;
+      else if (key === 'html') html = val.toLowerCase() === 'true';
+      else { const cm = key.match(/^(guid|notetype|deck|tags) column$/); if (cm) cols[cm[1]] = parseInt(val, 10) - 1; }
+    }
+    start++;
+  }
+  const body = lines.slice(start).join('\n');
+  if (!sep) sep = SEPS[sepKey] || detectSep(body);
+  const special = new Set(Object.values(cols).filter(x => x >= 0));
+  const rows = [];
+  let hasDecks = false;
+  for (const row of parseDelimited(body, sep)) {
+    if (!row.some(x => String(x).trim())) continue;
+    const idx = row.map((_, i) => i).filter(i => !special.has(i));
+    let f = String(row[idx[0]] == null ? '' : row[idx[0]]), b = String(row[idx[1]] == null ? '' : row[idx[1]]);
+    const get = k => cols[k] >= 0 && row[cols[k]] != null ? String(row[cols[k]]).trim() : '';
+    const nt = get('notetype'), deckName = get('deck'), tg = get('tags'), gu = get('guid');
+    const isHtml = html === true || (html === null && /<[a-z][^>]*>|&(nbsp|amp|lt|gt|quot|#\d+);/i.test(f + b));
+    if (isHtml) { f = htmlToText(f); b = htmlToText(b); }
+    f = stripMedia(f).trim(); b = stripMedia(b).trim();
+    if (!f && !b) continue;
+    let k = 'b';
+    if (/cloze/i.test(nt) || CLOZE_TEST.test(f)) k = clozeOrds(f).length ? 'c' : 'b';
+    else if (/optional revers/i.test(nt)) k = String(row[idx[2]] || '').trim() ? 'r' : 'b';
+    else if (/revers/i.test(nt)) k = 'r';
+    if (deckName) hasDecks = true;
+    rows.push({ f: f.slice(0, 20000), b: b.slice(0, 20000), k, deckName, tg: tg.slice(0, 500), gu: gu.replace(/[^\x21-\x7E]/g, '').slice(0, 64) });
+  }
+  return { rows, hasDecks, backup: null };
+}
+function runImport() {
+  const imp = ui.imp, p = imp && imp.parsed;
+  if (!p) return;
+  if (p.backup) {
+    const r = mergeData(p.backup);
+    ui.imp = null;
+    toast(`Restored ${fmtNum(r.added)} ${plural(r.added, 'note')}` + (r.updated ? `, updated ${fmtNum(r.updated)}` : ''));
+    go('home', '', true);
+    return;
+  }
+  if (!p.rows.length) return;
+  const useFile = p.hasDecks && imp.useFileDecks;
+  let target = null;
+  if (!useFile) target = deckById(imp.deck) ? imp.deck : createDeck(imp.newName.trim() || (imp.fileName ? imp.fileName.replace(/\.[^.]+$/, '') : 'Imported'));
+  const byName = new Map(decks().map(d => [d.name.toLowerCase(), d.id])), dup = new Set(), byGuid = new Map();
+  for (const [nid, rec] of state.index) {
+    dup.add(rec.note.dk + '\u0001' + normFront(rec.note.f));
+    if (rec.note.gu) byGuid.set(rec.note.gu, nid);
+  }
+  let added = 0, updated = 0, skipped = 0;
+  const t0 = Date.now();
+  p.rows.forEach((r, i) => {
+    let dk = target;
+    if (!dk) {
+      const nm = cleanName(r.deckName || 'Imported');
+      dk = byName.get(nm.toLowerCase());
+      if (!dk) { dk = createDeck(nm); byName.set(nm.toLowerCase(), dk); }
+    }
+    if (r.gu && byGuid.has(r.gu) && state.index.get(byGuid.get(r.gu))) {
+      const nid = byGuid.get(r.gu), old = state.index.get(nid).note;
+      if (old.f !== r.f || old.b !== r.b || noteKind(old) !== r.k) { updateNote(nid, { dk: old.dk, k: r.k, f: r.f, b: r.b }); updated++; }
+      else skipped++;
+      return;
+    }
+    const key = dk + '\u0001' + normFront(r.f);
+    if (imp.skipDup && dup.has(key)) { skipped++; return; }
+    dup.add(key);
+    addNote({ dk, k: r.k, f: r.f, b: r.b, tg: r.tg, gu: r.gu, c: t0 + i });
+    added++;
+  });
+  rebuildIndex();
+  ui.imp = null;
+  const parts = [`Imported ${fmtNum(added)} ${plural(added, 'card')}`];
+  if (updated) parts.push(`updated ${fmtNum(updated)}`);
+  if (skipped) parts.push(`skipped ${fmtNum(skipped)} already there`);
+  toast(parts.join(', '));
+  if (target) go('deck', target, true); else go('home', '', true);
+}
+
+/* ---------- export ---------- */
+const toAnkiMath = text => splitMath(String(text || '')).map(t => t.m != null ? (t.d ? '\\[' + t.m + '\\]' : '\\(' + t.m + '\\)') : t.t).join('');
+function exportText(deckId) {
+  const lines = ['#separator:tab', '#html:false', '#notetype column:1', '#deck column:2', '#tags column:5'];
+  const q = v => /[\t\n"]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+  const NT = { b: 'Basic', r: 'Basic (and reversed card)', c: 'Cloze' };
+  for (const rec of state.index.values()) {
+    const n = rec.note, d = deckById(n.dk);
+    if (!d || (deckId && n.dk !== deckId)) continue;
+    lines.push([NT[noteKind(n)], d.name, toAnkiMath(n.f), toAnkiMath(n.b), n.tg || ''].map(v => q(String(v))).join('\t'));
+  }
+  return lines.join('\n') + '\n';
+}
+function backupJson() {
+  const ds = {}, notes = {};
+  for (const d of decks()) ds[d.id] = { name: d.name, c: d.c };
+  for (const [nid, rec] of state.index) if (deckById(rec.note.dk)) notes[nid] = rec.note;
+  return JSON.stringify({ app: 'flashcards', v: 1, exported: new Date().toISOString(), decks: ds, settings: state.profile.settings, hist: state.profile.hist, notes });
+}
+const safeName = s => String(s || 'deck').replace(/::/g, ' - ').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60) || 'deck';
+function todayStamp() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+async function saveFile(name, data) {
+  const file = new File([data], name, { type: name.endsWith('.json') ? 'application/json' : 'text/plain' });
+  // iPhone and iPad: the share sheet has Save to Files, so you choose the folder.
+  if (isTouch() && navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  // Chrome and Edge on a computer: choose where to save it.
+  if (window.showSaveFilePicker) {
+    try {
+      const h = await window.showSaveFilePicker({ suggestedName: name });
+      const w = await h.createWritable(); await w.write(file); await w.close();
+      toast('Saved ' + h.name);
+      return;
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  try {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(file); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    return;
+  } catch (e) { /* fall back to copying */ }
+  showExportSheet(data);
+}
+
+/* ---------- icons and small pieces ---------- */
+const svgI = p => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${p}</svg>`;
+const I = {
+  back: svgI('<path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'),
+  chev: svgI('<path d="m9.5 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'),
+  dots: svgI('<g fill="currentColor"><circle cx="5.5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="18.5" cy="12" r="1.9"/></g>'),
+  undo: svgI('<g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 13.5 4 9l4.5-4.5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></g>'),
+  stats: svgI('<g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 20v-8M12 20V4M19 20v-5"/></g>'),
+  prefs: svgI('<g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M4 7h9M17.4 7H20M4 17h2.6M11 17h9"/><circle cx="15.2" cy="7" r="2.2"/><circle cx="8.8" cy="17" r="2.2"/></g>'),
+  check: svgI('<path d="m6 12.5 4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'),
+};
+const MAC = /Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent || '');
+const MOD = MAC ? '⌘' : 'Ctrl', ALT = MAC ? '⌥' : 'Alt';
+const kbd = s => `<span class="kbd" aria-hidden="true">${esc(s)}</span>`;
+const num = (v, cls) => `<span class="n ${cls}${v ? '' : ' zero'}">${fmtNum(v)}</span>`;
+const backBtn = label => `<button class="icon-btn back" data-act="back">${I.back}<span class="back-label">${esc(label)}</span></button>`;
+function redirect(name, arg) { setTimeout(() => go(name, arg || '', true), 0); return ''; }
+
+function viewLoading() {
+  return `<div class="view center"><div class="loading"><div class="tiny-card" aria-hidden="true"></div><p>${store.slow ? 'Still connecting. Your cards will appear as soon as they load.' : 'Loading your cards…'}</p></div></div>`;
+}
+
+/* ---------- home ---------- */
+function viewHome() {
+  const now = Date.now(), ds = decks(), st = deckStats(now);
+  let tn = 0, tl = 0, tr = 0;
+  const rows = ds.map(d => {
+    const k = st[d.id] || ZERO;
+    tn += k.newShow; tl += k.lrn; tr += k.dueShow;
+    return `<button class="deck-row" data-act="open-deck" data-id="${d.id}"><span class="dname">${deckLabel(d.name)}</span>${num(k.newShow, 'new')}${num(k.lrn, 'lrn')}${num(k.dueShow, 'due')}</button>`;
+  }).join('');
+  const header = `<claude-header class="bar"><span class="grow"></span><button class="icon-btn" data-act="go" data-to="stats" aria-label="Stats">${I.stats}</button><button class="icon-btn" data-act="go" data-to="prefs" aria-label="Settings">${I.prefs}</button></claude-header>`;
+  const offer = ui.localOffer ? `<div class="banner"><p>This device has ${fmtNum(ui.localOffer.count)} ${plural(ui.localOffer.count, 'card')} that ${ui.localOffer.count === 1 ? 'isn’t' : 'aren’t'} in your account yet.</p><div class="row-btns"><button class="btn primary" data-act="local-accept">Add them</button><button class="btn" data-act="local-dismiss">Ignore</button></div></div>` : '';
+  const sync = `<p class="sync${syncWarn() ? ' warn' : ''}" id="sync">${esc(syncText())}</p>`;
+  if (!ds.length) {
+    return `<div class="view">${header}<main class="scroll">
+      <h1 class="title">Decks</h1>${sync}${offer}
+      <p class="lede">Cards come back right before you’d forget them. Start a deck of your own, or bring one over from Anki.</p>
+      <div class="stack">
+        <button class="btn primary big" data-act="new-deck">Create a deck</button>
+        <button class="btn" data-act="go" data-to="import">Import from Anki or a spreadsheet</button>
+        <button class="btn ghost" data-act="sample">Try a sample deck</button>
+      </div></main></div>`;
+  }
+  const total = tn + tl + tr, h = histDay(dayIdx(now)), streak = streakDays(now);
+  let line = h.c ? `${fmtNum(h.c)} ${plural(h.c, 'card')} studied today in ${fmtDuration(h.ms || 0)}.`
+    : total ? `${fmtNum(total)} ${plural(total, 'card')} to study today.` : 'Nothing due right now.';
+  if (streak > 1) line += ` ${streak}-day streak.`;
+  const studyArg = ds.length === 1 ? ds[0].id : 'all';
+  return `<div class="view">${header}<main class="scroll">
+    <h1 class="title">Decks</h1>
+    <p class="summary">${esc(line)}</p>${sync}${offer}
+    <div class="decks"><div class="decks-head"><span>Deck</span><span>New</span><span>Learn</span><span>Due</span></div>${rows}</div>
+    <div class="links"><button class="btn ghost" data-act="go" data-to="add">Add cards</button><button class="btn ghost" data-act="new-deck">New deck</button><button class="btn ghost" data-act="go" data-to="import">Import</button><button class="btn ghost" data-act="go" data-to="browse" data-arg="all">Browse</button><button class="btn ghost fine-only" data-act="shortcuts">Shortcuts</button></div>
+  </main>${total ? `<footer class="dock"><button class="btn primary big" data-act="go" data-to="study" data-arg="${studyArg}">${ds.length > 1 ? 'Study all decks' : 'Study now'}</button></footer>` : ''}</div>`;
+}
+
+/* ---------- deck overview ---------- */
+function viewDeck(id) {
+  const d = deckById(id);
+  if (!d) return redirect('home');
+  const now = Date.now(), k = deckStats(now)[id] || ZERO, todo = k.newShow + k.lrn + k.dueShow, tom = dueTomorrow(id, now);
+  const tomLine = tom ? ` Tomorrow: ${fmtNum(tom)} ${plural(tom, 'review')}.` : '';
+  let status = '';
+  if (!k.total) status = 'No cards yet. Add some, or import a file.';
+  else if (!todo) status = 'You’re done with this deck for today.' + tomLine;
+  else status = tomLine.trim();
+  const waiting = k.nw - k.newShow;
+  if (waiting > 0) status = (status ? status + ' ' : '') + (k.newShow ? `${fmtNum(waiting)} more new ${plural(waiting, 'card')} after today’s ${fmtNum(k.newShow)}.` : `${fmtNum(waiting)} new ${plural(waiting, 'card')} waiting for the coming days.`) + ` You get ${fmtNum(S().newPerDay)} new a day (change this in Settings).`;
+  const more = k.nw > k.newShow && k.newShow === 0 ? `<button class="list-row" data-act="more-new" data-id="${id}"><span>Learn 10 more new cards today</span>${I.chev}</button>` : '';
+  return `<div class="view">
+    <header class="bar">${backBtn('Decks')}<span class="grow"></span><button class="icon-btn" data-act="deck-menu" data-id="${id}" aria-label="Deck options">${I.dots}</button></header>
+    <main class="scroll">
+      <h1 class="title">${deckLabel(d.name)}</h1>
+      <p class="sync" id="sync">${esc(syncText())}</p>
+      <div class="tally">
+        <div><span class="tn new">${fmtNum(k.newShow)}</span><span class="tl">New today</span></div>
+        <div><span class="tn lrn">${fmtNum(k.lrn)}</span><span class="tl">Learning</span></div>
+        <div><span class="tn due">${fmtNum(k.dueShow)}</span><span class="tl">To review</span></div>
+      </div>
+      ${status ? `<p class="summary">${esc(status)}</p>` : ''}
+      <nav class="list" aria-label="Deck actions">
+        <button class="list-row" data-act="go" data-to="add" data-arg="${id}"><span>Add cards</span>${I.chev}</button>
+        <button class="list-row" data-act="go" data-to="browse" data-arg="${id}"><span>Browse cards</span><span class="meta">${fmtNum(k.total)}</span>${I.chev}</button>
+        ${more}
+      </nav>
+    </main>
+    <footer class="dock">${todo ? `<button class="btn primary big" data-act="go" data-to="study" data-arg="${id}">Study now</button>` : `<button class="btn primary big" data-act="go" data-to="add" data-arg="${id}">Add cards</button>`}</footer>
+  </div>`;
+}
+
+/* ---------- study ---------- */
+function curCard(s) {
+  if (!s || !s.cur) return null;
+  const rec = state.index.get(s.cur.nid);
+  if (!rec || !deckById(rec.note.dk)) return null;
+  const c = rec.note.cards && rec.note.cards[s.cur.ord];
+  if (!isObj(c) || c.del || c.sus || (c.bur && c.bur > Date.now())) return null;
+  return { rec, c };
+}
+function pickNext(s, now = Date.now()) {
+  const Q = buildQueue(s.decks, now);
+  s.counts = Q.counts;
+  let pick = null, kind = null, src = 'L';
+  if (Q.lNow) { pick = Q.lNow; kind = 'l'; }
+  else if (Q.N.length || Q.R.length) {
+    // Spread new cards evenly through the reviews (and any leftovers from earlier days).
+    const useNew = Q.N.length > 0 && (!Q.R.length || s.sinceNew >= Q.R.length / (Q.N.length + 1));
+    pick = useNew ? Q.N[0] : Q.R[0];
+    kind = useNew ? 'n' : (pick.c.q === 2 ? 'r' : 'l');
+    src = useNew ? 'N' : 'R';
+  } else if (Q.lSoon) { pick = Q.lSoon; kind = 'l'; }
+  if (pick) { s.cur = { nid: pick.nid, ord: pick.ord, kind, src }; s.revealed = false; s.shownAt = now; s.next = null; }
+  else { s.cur = null; s.next = Q.lLater ? Q.lLater.c.d : null; }
+}
+function countsHtml(s) {
+  const k = s.cur ? s.cur.kind : '';
+  return `<span class="c new${k === 'n' ? ' cur' : ''}">${fmtNum(s.counts.n)}</span><span class="c lrn${k === 'l' ? ' cur' : ''}">${fmtNum(s.counts.l)}</span><span class="c due${k === 'r' ? ' cur' : ''}">${fmtNum(s.counts.r)}</span>`;
+}
+function ratesHtml(c) {
+  const pv = preview(c, Date.now(), S());
+  return `<div class="rates">${[1, 2, 3, 4].map(g => `<button class="rate ${RCLS[g]}" data-act="rate" data-g="${g}" aria-label="${RATING[g]}, comes back in ${esc(pv[g].label)}" title="${RATING[g]} (${g})"><span class="ivl">${esc(pv[g].label)}</span><span class="lbl">${RATING[g]}</span>${kbd(String(g))}</button>`).join('')}</div>`;
+}
+function viewStudy(arg) {
+  const all = arg === 'all';
+  const ids = all ? decks().map(d => d.id) : (deckById(arg) ? [arg] : []);
+  if (!ids.length) return redirect('home');
+  let s = ui.session;
+  if (!s || s.key !== arg) {
+    s = ui.session = { key: arg, decks: ids, sinceNew: 0, undo: [], cur: null, revealed: false, shownAt: 0, counts: { n: 0, l: 0, r: 0 }, next: null, anim: true };
+    pickNext(s);
+  } else {
+    s.decks = ids;
+    if (!curCard(s)) pickNext(s);
+  }
+  const backLabel = all ? 'Decks' : deckPlain(deckById(arg).name);
+  const bar = `<header class="bar study-bar">${backBtn(backLabel)}<div class="counts" id="counts" aria-label="New, learning and review cards left">${countsHtml(s)}</div><button class="icon-btn" data-act="undo" aria-label="Undo last answer" title="Undo (Z)"${s.undo.length ? '' : ' disabled'}>${I.undo}</button><button class="icon-btn" data-act="study-menu" aria-label="Card options"${s.cur ? '' : ' disabled'}>${I.dots}</button></header>`;
+  const cc = curCard(s);
+  if (!cc) {
+    const now = Date.now(), tom = dueTomorrow(all ? null : arg, now), st = deckStats(now);
+    const moreAvail = ids.some(id => { const k = st[id]; return k && k.nw > k.newShow; });
+    const msg = s.next
+      ? `More cards come back in ${fmtUntil(s.next - LEARN_AHEAD - now)}. This screen updates when they’re ready.`
+      : 'You’ve finished everything due today.' + (tom ? ` Tomorrow: ${fmtNum(tom)} ${plural(tom, 'review')}.` : '');
+    return `<div class="view">${bar}<main class="scroll"><div class="done stack">
+      <h1 class="title">${s.next ? 'Done for now' : 'Done for today'}</h1>
+      <p class="lede">${esc(msg)}</p>
+      ${moreAvail && !s.next ? `<button class="btn" data-act="more-new" data-id="${esc(arg)}">Learn 10 more new cards</button>` : ''}
+    </div></main><footer class="dock"><button class="btn big" data-act="back">Back to ${all ? 'decks' : 'deck'}</button></footer></div>`;
+  }
+  const n = cc.rec.note, f = cardFaces(n, s.cur.ord);
+  const tag = all ? `<span class="deck-tag">${esc(deckPlain((deckById(n.dk) || { name: '' }).name))}</span>` : '';
+  // The answer is always laid out (hidden until revealed) so the card is sized once for both sides.
+  const ans = f.a.trim() ? `<div class="ans${s.revealed ? '' : ' pending'}">${rich(f.a)}</div>` : '';
+  const html = `<div class="view">${bar}
+    <div class="stage"><article class="card fitting${s.anim ? ' enter' : ''}${s.revealed ? '' : ' tappable'}" data-act="reveal" data-math aria-live="polite">${tag}
+      <div class="q${isShort(f.q) ? ' short' : ''}">${rich(s.revealed ? f.qa : f.q)}</div>
+      <div class="rule"></div>
+      <div class="a${isShort(f.a) ? ' short' : ''}">${ans}</div>
+    </article></div>
+    <footer class="dock">${s.revealed ? ratesHtml(cc.c) : ('<button class="btn primary big" data-act="reveal">Show answer' + kbd('Space') + '</button>')}</footer></div>`;
+  s.anim = false;
+  return html;
+}
+function reveal() {
+  const s = ui.session;
+  if (ui.route.name !== 'study' || !s || !s.cur || s.revealed) return;
+  s.revealed = true;
+  const card = $('.stage .card', app), cc = curCard(s), dock = $('.dock', app);
+  if (!card || !cc || !dock || card.classList.contains('fitting')) { render(); return; }
+  // Reveal in place, so nothing on the card moves or changes size.
+  const f = cardFaces(cc.rec.note, s.cur.ord), ans = card.querySelector('.ans');
+  card.classList.remove('tappable');
+  if (ans) { ans.classList.remove('pending'); ans.classList.add('shown'); }
+  dock.innerHTML = ratesHtml(cc.c);
+  if (f.qa !== f.q) {
+    const q = card.querySelector('.q');
+    q.innerHTML = rich(f.qa);
+    Promise.resolve(typeset(q))
+      .then(() => fitCard(card, parseFloat(card.style.getPropertyValue('--fs')) || 1))
+      .then(fs => { if (ui.session === s) s.fs = fs; });
+  }
+}
+function rate(g) {
+  const s = ui.session, cc = s && s.revealed && curCard(s);
+  if (!cc || !(g >= 1 && g <= 4)) return;
+  const now = Date.now(), st = S(), c = cc.c;
+  const nc = preview(c, now, st)[g].card;
+  if (nc.q === 2 && nc.iv >= 7) {   // short gaps stay exactly as shown on the buttons
+    const el = c.lr ? Math.max(0, dayIdx(now) - dayIdx(c.lr)) : 0;
+    nc.iv = fuzzIvl(nc.iv, el, st.maxIvl);
+    nc.d = dayStart(dayIdx(now) + nc.iv);
+  }
+  const prev = clone(c), ms = Math.max(0, Math.min(60000, now - (s.shownAt || now)));
+  s.undo.push({ nid: s.cur.nid, ord: s.cur.ord, kind: s.cur.kind, src: s.cur.src, prev, next: clone(nc), ms, at: now, sinceNew: s.sinceNew });
+  if (s.undo.length > 50) s.undo.shift();
+  writeCard(s.cur.nid, s.cur.ord, prev, nc);
+  bumpHist(now, ms, 1);
+  const q = c.q || 0;
+  const src = s.cur.src || (q === 0 ? 'N' : q === 2 ? 'R' : 'L');
+  if (src === 'N') s.sinceNew = 0; else if (src === 'R') s.sinceNew++;
+  s.anim = true;
+  pickNext(s, now);
+  render();
+}
+function undo() {
+  const s = ui.session;
+  if (ui.route.name !== 'study' || !s || !s.undo.length) return;
+  const u = s.undo.pop();
+  if (!state.index.get(u.nid)) { render(); return; }
+  writeCard(u.nid, u.ord, u.next, u.prev);
+  bumpHist(u.at, -u.ms, -1);
+  s.sinceNew = u.sinceNew;
+  s.cur = { nid: u.nid, ord: u.ord, kind: u.kind, src: u.src };
+  s.revealed = false; s.shownAt = Date.now(); s.next = null; s.anim = true;
+  s.counts = buildQueue(s.decks, Date.now()).counts;
+  render();
+  toast('Answer undone');
+}
+function studyMenu() {
+  const s = ui.session, cc = s && curCard(s);
+  if (!cc) return;
+  const { nid, ord } = s.cur, others = liveCards(cc.rec.note).length - 1;
+  const after = msg => { pickNext(s); s.anim = true; render(); toast(msg); };
+  actionSheet(null, [
+    { label: 'Edit card', fn: () => go('edit', nid) },
+    { label: 'Bury until tomorrow', fn: () => { patchCard(nid, ord, { bur: dayStart(dayIdx(Date.now()) + 1) }); after('Buried until tomorrow'); } },
+    { label: 'Suspend card', fn: () => { patchCard(nid, ord, { sus: 1 }); after('Suspended. You can find it in Browse.'); } },
+    {
+      label: 'Delete card', danger: true, fn: () => confirmSheet({
+        title: 'Delete this card?', confirm: 'Delete', danger: true,
+        message: others > 0 ? `This also deletes the ${others} other ${plural(others, 'card')} made from the same note.` : 'This can’t be undone.',
+        onConfirm: () => { deleteNote(nid); s.undo = s.undo.filter(u => u.nid !== nid); after('Card deleted'); },
+      }),
+    },
+  ]);
+}
+function learnMore(arg) {
+  const today = dayIdx(Date.now()), ids = arg === 'all' ? decks().map(d => d.id) : [arg];
+  const cur = isObj(state.profile.extra[today]) ? state.profile.extra[today] : {}, patch = {};
+  for (const id of ids) if (deckById(id)) patch[id] = (Number(cur[id]) || 0) + 10;
+  if (!Object.keys(patch).length) return;
+  mutProfile({ extra: { [today]: patch } });
+  if (ui.session && ui.route.name === 'study') { pickNext(ui.session); ui.session.anim = true; }
+  render();
+  toast('Added 10 more new cards for today');
+}
+
+/* ---------- add / edit ---------- */
+const draft = () => ui.route.name === 'edit' ? ui.editDraft : ui.route.name === 'add' ? ui.addDraft : null;
+const effKind = d => (d.k !== 'c' && CLOZE_TEST.test(d.f) && clozeOrds(d.f).length) ? 'c' : d.k;
+function kindHint(d) {
+  const k = effKind(d);
+  if (k === 'c' && d.k !== 'c') return 'This has a cloze in it, so it will be saved as a cloze card.';
+  if (k === 'c') return 'Select a word and tap Cloze to hide it. Each number becomes its own card.';
+  if (k === 'r') return 'Makes two cards: front to back, and back to front.';
+  return 'Makes one card: front to back.';
+}
+function addLabel(d) {
+  const k = effKind(d), n = k === 'c' ? clozeOrds(d.f).length : (k === 'r' && d.b.trim() ? 2 : 1);
+  return n > 1 ? `Add ${n} cards` : 'Add card';
+}
+function previewHtml(d) {
+  if (!d.f.trim() && !d.b.trim()) return '';
+  const k = effKind(d), ord = k === 'c' ? (clozeOrds(d.f)[0] || 1) : 0, f = cardFaces({ k, f: d.f, b: d.b }, ord);
+  const back = k === 'c' ? rich(f.qa) + (f.a.trim() ? '<br>' + rich(f.a) : '') : rich(f.a);
+  return `<div class="q${isShort(f.q) ? ' short' : ''}">${rich(f.q) || '&nbsp;'}</div><div class="rule"></div><div class="a${k !== 'c' && isShort(f.a) ? ' short' : ''}">${back}</div>`;
+}
+function formHtml(d, side = '') {
+  const ds = decks(), isC = d.k === 'c', pv = previewHtml(d);
+  const opts = (deckById(d.dk) ? '' : '<option value="" selected>Choose a deck</option>')
+    + ds.map(x => `<option value="${x.id}"${x.id === d.dk ? ' selected' : ''}>${esc(deckPlain(x.name))}</option>`).join('')
+    + '<option value="__new">New deck…</option>';
+  const kinds = [['b', 'Basic'], ['r', 'Both ways'], ['c', 'Cloze']].map(([k, l]) => `<button type="button" role="radio" aria-checked="${d.k === k}" data-act="kind" data-k="${k}">${l}</button>`).join('');
+  return `<div class="editor"><div class="form">
+    <label class="fld"><span class="lbl">Deck</span><select data-bind="dk">${opts}</select></label>
+    <div class="seg" role="radiogroup" aria-label="Card type">${kinds}</div>
+    <p class="hint" id="kind-hint">${esc(kindHint(d))}</p>
+    <label class="fld"><span class="lbl">${isC ? 'Text' : 'Front'}</span><textarea data-bind="f" rows="3" maxlength="20000" placeholder="${isC ? 'The capital of Peru is {{c1::Lima}}.' : 'Question'}">${esc(d.f)}</textarea></label>
+    <div class="tools" role="toolbar" aria-label="Formatting">${isC ? `<button type="button" class="tool" tabindex="-1" data-act="wrap" data-w="cloze" title="Cloze (${ALT}+C)">[…] Cloze</button>` : ''}<button type="button" class="tool" tabindex="-1" data-act="wrap" data-w="bold" aria-label="Bold" title="Bold (${MOD}+B)"><b>B</b></button><button type="button" class="tool" tabindex="-1" data-act="wrap" data-w="math" title="Math (${ALT}+M)">$x$ Math</button></div>
+    <p class="msg err" id="msg-f"></p><p class="msg" id="msg-dup"></p>
+    <label class="fld"><span class="lbl">${isC ? 'Extra (optional)' : 'Back'}</span><textarea data-bind="b" rows="3" maxlength="20000" placeholder="${isC ? 'Shown with the answer' : 'Answer'}">${esc(d.b)}</textarea></label>
+  </div><aside class="editor-side"><span class="lbl">Preview</span><div class="mini" id="preview" data-math${pv ? '' : ' hidden'}>${pv}</div><p class="hint" id="pv-empty"${pv ? ' hidden' : ''}>Your card will show up here.</p>${side}</aside></div>`;
+}
+function newAddDraft() {
+  let p = {};
+  try { p = JSON.parse(localStorage.getItem('fc-add') || '{}') || {}; } catch (e) { p = {}; }
+  return { dk: deckById(p.dk) ? p.dk : '', k: ['b', 'r', 'c'].includes(p.k) ? p.k : 'b', f: '', b: '' };
+}
+function viewAdd(arg) {
+  const d = ui.addDraft || (ui.addDraft = newAddDraft());
+  if (!deckById(d.dk)) d.dk = (deckById(arg) && arg) || (decks()[0] || {}).id || '';
+  return `<div class="view"><header class="bar"><button class="icon-btn" data-act="back">Done</button><span class="grow"></span></header>
+    <main class="scroll"><h1 class="title">Add cards</h1>${formHtml(d, '<p class="hint">Adding a lot at once? <button type="button" class="linkish" data-act="go" data-to="import">Paste a list in Import</button>.</p>')}</main>
+    <footer class="dock"><button class="btn primary big" data-act="add-card" id="add-btn"><span id="add-label">${esc(addLabel(d))}</span>${kbd(MOD + ' Enter')}</button></footer></div>`;
+}
+function cardStatus(c, now) {
+  if (c.sus) return 'Suspended';
+  if (c.bur && c.bur > now) return 'Buried';
+  const q = c.q || 0;
+  if (!q) return 'New';
+  const d = c.d || 0;
+  if (d <= now) return 'Due';
+  if (q === 2) { const dd = dayIdx(d) - dayIdx(now); return dd <= 0 ? 'Today' : 'In ' + fmtDays(dd); }
+  return 'In ' + fmtMin((d - now) / 60000);
+}
+function cardInfoHtml(n) {
+  const now = Date.now(), k = noteKind(n);
+  return liveCards(n).sort((a, b) => a - b).map(o => {
+    const c = n.cards[o];
+    const name = k === 'c' ? 'Cloze ' + o : k === 'r' ? (o === '1' ? 'Back to front' : 'Front to back') : 'Card';
+    const st = cardStatus(c, now), bits = [c.q ? STATE_NAME[c.q] : 'New'];
+    if (st === 'Suspended' || st === 'Buried') bits.push(st.toLowerCase());
+    else if (st === 'Due') bits.push('due now');
+    else if (st === 'Today') bits.push('due today');
+    else if (st.startsWith('In ')) bits.push('due in ' + st.slice(3));
+    if (c.s && c.lr) bits.push('recall ' + Math.round(retr(Math.max(0, dayIdx(now) - dayIdx(c.lr)), c.s) * 100) + '%');
+    if (c.r) bits.push(c.r + ' ' + plural(c.r, 'review'));
+    if (c.l) bits.push(c.l + ' ' + plural(c.l, 'lapse'));
+    return `<div class="info-row"><span class="info-k">${esc(name)}</span><span>${esc(bits.join(', '))}</span></div>`;
+  }).join('');
+}
+function viewEdit(nid) {
+  const rec = state.index.get(nid);
+  if (!rec) return redirect('home');
+  let d = ui.editDraft;
+  if (!d || d.nid !== nid) d = ui.editDraft = { nid, dk: rec.note.dk, k: noteKind(rec.note), f: rec.note.f || '', b: rec.note.b || '' };
+  const n = rec.note, live = liveCards(n), allSus = live.length > 0 && live.every(o => n.cards[o].sus);
+  const side = `<section class="group"><h2>Progress</h2>${cardInfoHtml(n)}</section>
+      <section class="group"><div class="stack">
+        <button class="btn" data-act="note-suspend">${allSus ? 'Unsuspend' : 'Suspend'}</button>
+        <button class="btn" data-act="note-reset">Reset progress</button>
+        <button class="btn danger" data-act="note-delete">Delete</button>
+      </div></section>`;
+  return `<div class="view"><header class="bar"><button class="icon-btn" data-act="back">Cancel</button><span class="grow"></span></header>
+    <main class="scroll"><h1 class="title">Edit card</h1>${formHtml(d, side)}</main>
+    <footer class="dock"><button class="btn primary big" data-act="save-edit">Save changes${kbd(MOD + ' Enter')}</button></footer></div>`;
+}
+
+/* ---------- browse ---------- */
+function browseResults() {
+  const q = ui.browse.q.trim().toLowerCase(), dk = ui.browse.deck, out = [];
+  for (const [nid, rec] of state.index) {
+    const n = rec.note;
+    if ((dk !== 'all' && n.dk !== dk) || !deckById(n.dk)) continue;
+    if (q && !((n.f || '') + '\n' + (n.b || '') + '\n' + (n.tg || '')).toLowerCase().includes(q)) continue;
+    out.push([nid, n]);
+  }
+  return out.sort((a, b) => (b[1].c || 0) - (a[1].c || 0));
+}
+function noteStatus(n, now) {
+  const cs = liveCards(n).map(o => n.cards[o]);
+  if (!cs.length) return '';
+  if (cs.every(c => c.sus)) return 'Suspended';
+  const act = cs.filter(c => !c.sus);
+  let best = null;
+  for (const c of act) if (c.q && (!best || (c.d || 0) < (best.d || 0))) best = c;
+  return best ? cardStatus(best, now) : 'New';
+}
+function browseListHtml() {
+  const res = browseResults(), lim = ui.browse.limit, now = Date.now();
+  if (!res.length) return `<p class="empty-note">${ui.browse.q.trim() ? 'No cards match your search.' : 'No cards here yet.'}</p>`;
+  const word = res.some(([, n]) => liveCards(n).length > 1) ? 'note' : 'card';
+  return `<p class="count">${fmtNum(res.length)} ${plural(res.length, word)}</p>`
+    + res.slice(0, lim).map(([nid, n], i) => {
+      const sel = ui.browse.selecting, on = !!(sel && ui.browse.sel && ui.browse.sel.has(nid));
+      const cls = sel ? (on ? 'note-row selectable on' : 'note-row selectable') : 'note-row', role = sel ? ` role="checkbox" aria-checked="${on}"` : '';
+      return `<button class="${cls}"${role} data-act="edit" data-id="${nid}" data-i="${i}">${sel ? `<span class="tick" aria-hidden="true">${I.check}</span>` : ''}<span class="nf">${esc(snippet(n.f)) || '&nbsp;'}</span><span class="nb">${esc(snippet(n.b)) || '&nbsp;'}</span><span class="nm">${esc(noteStatus(n, now))}</span></button>`;
+    }).join('')
+    + (res.length > lim ? '<button class="btn ghost" data-act="browse-more">Show more</button>' : '');
+}
+function viewBrowse() {
+  if (ui.browse.deck !== 'all' && !deckById(ui.browse.deck)) ui.browse.deck = 'all';
+  const opts = `<option value="all"${ui.browse.deck === 'all' ? ' selected' : ''}>All decks</option>` + decks().map(d => `<option value="${d.id}"${d.id === ui.browse.deck ? ' selected' : ''}>${esc(deckPlain(d.name))}</option>`).join('');
+  const sel = ui.browse.selecting;
+  return `<div class="view"><header class="bar">${backBtn('Back')}<span class="grow"></span><button class="icon-btn" data-act="browse-select">${sel ? 'Done' : 'Select'}</button></header>
+    <main class="scroll"><h1 class="title">Browse</h1>
+      <div class="search-row"><input type="search" id="browse-q" placeholder="Search cards" value="${esc(ui.browse.q)}" autocomplete="off" enterkeyhint="search" aria-label="Search cards"><select id="browse-deck" aria-label="Deck">${opts}</select></div>
+      <div id="browse-list">${browseListHtml()}</div>
+    </main>${sel ? `<footer class="dock" id="browse-dock">${browseDockHtml()}</footer>` : ''}</div>`;
+}
+function browseDockHtml() {
+  const b = ui.browse, n = b.sel ? b.sel.size : 0, total = browseResults().length, all = total > 0 && n >= total;
+  return `<div class="sel-bar"><button class="btn" data-act="browse-all"${total ? '' : ' disabled'}>${all ? 'Clear' : `Select all ${fmtNum(total)}`}</button><button class="btn danger-fill" data-act="browse-delete"${n ? '' : ' disabled'}>${n ? `Delete ${fmtNum(n)}` : 'Delete'}</button></div>`;
+}
+function refreshBrowse() {
+  const list = $('#browse-list'), dock = $('#browse-dock');
+  if (list) list.innerHTML = browseListHtml();
+  if (dock) dock.innerHTML = browseDockHtml();
+}
+function pruneBrowseSel() {
+  const b = ui.browse;
+  if (!b.sel || !b.sel.size) return;
+  const keep = new Set(browseResults().map(([nid]) => nid));
+  for (const id of Array.from(b.sel)) if (!keep.has(id)) b.sel.delete(id);
+}
+function toggleBrowseSel(el, e) {
+  const b = ui.browse, id = el.dataset.id, i = Number(el.dataset.i);
+  if (!b.sel) b.sel = new Set();
+  if (e && e.shiftKey && b.lastIdx != null) {
+    // Shift-click selects everything between the last row you clicked and this one.
+    const res = browseResults(), lo = Math.min(i, b.lastIdx), hi = Math.max(i, b.lastIdx);
+    for (let j = lo; j <= hi && j < res.length; j++) b.sel.add(res[j][0]);
+    b.lastIdx = i;
+    refreshBrowse();
+    return;
+  }
+  if (b.sel.has(id)) b.sel.delete(id); else b.sel.add(id);
+  b.lastIdx = i;
+  el.classList.toggle('on', b.sel.has(id));
+  el.setAttribute('aria-checked', String(b.sel.has(id)));
+  const dock = $('#browse-dock');
+  if (dock) dock.innerHTML = browseDockHtml();
+}
+function deleteSelected() {
+  const b = ui.browse, ids = Array.from(b.sel || []).filter(id => state.index.has(id));
+  if (!ids.length) return;
+  const cards = ids.reduce((t, id) => t + liveCards(state.index.get(id).note).length, 0);
+  const what = cards === ids.length ? `${fmtNum(cards)} ${plural(cards, 'card')}` : `${fmtNum(ids.length)} ${plural(ids.length, 'note')} (${fmtNum(cards)} cards)`;
+  confirmSheet({
+    title: `Delete ${what}?`, message: 'This can’t be undone. Export a backup first if you might want them later.', confirm: 'Delete', danger: true,
+    onConfirm: () => {
+      for (const id of ids) { deleteNote(id); dropUndo(id); }
+      b.sel = new Set(); b.selecting = false; b.lastIdx = null;
+      renderKeepScroll();
+      toast(`Deleted ${what}`);
+    },
+  });
+}
+
+/* ---------- settings ---------- */
+function viewPrefs() {
+  const st = S();
+  const hours = Array.from({ length: 24 }, (_, h) => `<option value="${h}"${h === st.dayStart ? ' selected' : ''}>${esc(new Date(2020, 0, 1, h).toLocaleTimeString(undefined, { hour: 'numeric' }))}</option>`).join('');
+  const storage = store.mode === 'db'
+    ? 'Your cards are saved to your Claude account and stay in sync on your phone and computer.'
+    : 'Your cards are saved on this device' + (ghReady() ? ' and in your GitHub repository, which keeps every past version.' : '.') + ' Export a backup any time to keep a copy of your own.';
+  const ret = Math.round(st.retention * 100);
+  return `<div class="view"><header class="bar">${backBtn('Decks')}<span class="grow"></span></header>
+  <main class="scroll"><h1 class="title">Settings</h1>
+    <section class="group"><h2>Cards</h2>
+      <label class="row"><span>Appearance<span class="sub">Dark keeps everything dim for studying at night</span></span><select data-pref="look">${[['auto', 'Match device'], ['light', 'Light'], ['dark', 'Dark']].map(([v, l]) => `<option value="${v}"${st.look === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
+      <label class="row"><span>Card style<span class="sub">Soft grey follows light or dark. Exam paper stays black on white.</span></span><select data-pref="cardStyle">${[['soft', 'Soft grey'], ['white', 'Exam paper'], ['index', 'Index card']].map(([v, l]) => `<option value="${v}"${st.cardStyle === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
+    </section>
+    <section class="group"><h2>Daily limits</h2>
+      <label class="row"><span>New cards per day<span class="sub">For each deck</span></span><input type="number" inputmode="numeric" min="0" max="9999" data-pref="newPerDay" value="${st.newPerDay}"></label>
+      <label class="row"><span>Maximum reviews per day<span class="sub">For each deck</span></span><input type="number" inputmode="numeric" min="0" max="99999" data-pref="revPerDay" value="${st.revPerDay}"></label>
+      <label class="row"><span>New card order<span class="sub">Random stops you learning the sequence</span></span><select data-pref="newOrder">${[['random', 'Random'], ['added', 'Order added']].map(([v, l]) => `<option value="${v}"${st.newOrder === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
+    </section>
+    <section class="group"><h2>Scheduling</h2>
+      <div class="row col"><label for="ret" class="rowhead"><span>Desired retention</span><output id="ret-out">${ret}%</output></label><input id="ret" type="range" min="70" max="97" step="1" data-pref="retention" value="${ret}"><span class="sub">How likely you are to remember a card when it comes back. Higher means more reviews.</span></div>
+      <div class="row col"><span>New card steps<span class="sub">Where each button sends a new card the first time you see it, then the second time. After that, Good sends it days ahead.</span></span>
+        <div class="ladder" role="group" aria-label="New card steps"><span></span><span>Again</span><span>Hard</span><span>Good</span><span>Easy</span>${st.ladder.map((row, r) => `<span class="lad-name">${['First', 'Second', 'Third', 'Fourth', 'Fifth'][r]}</span>` + [0, 1, 2, 3].map(i => `<input type="text" data-lad="${r},${i}" value="${row[i] ? esc(fmtSteps([row[i]])) : ''}" placeholder="${i === 3 ? 'auto' : ''}" aria-label="${['First', 'Second', 'Third', 'Fourth', 'Fifth'][r]} look, ${['Again', 'Hard', 'Good', 'Easy'][i]}" autocapitalize="off" autocomplete="off" spellcheck="false">`).join('')).join('')}</div>
+      </div>
+      <label class="row"><span>Relearning steps<span class="sub">After you forget a card</span></span><input type="text" data-pref="relearn" value="${esc(fmtSteps(st.relearn))}" autocapitalize="off" autocomplete="off" spellcheck="false"></label>
+      <label class="row"><span>Maximum interval<span class="sub">In days</span></span><input type="number" inputmode="numeric" min="1" max="36500" data-pref="maxIvl" value="${st.maxIvl}"></label>
+      <label class="row"><span>Next day starts at</span><select data-pref="dayStart">${hours}</select></label>
+    </section>
+    ${ghSettingsHtml()}${fileSettingsHtml()}
+    <section class="group"><h2>Your data</h2><p class="lede">${esc(storage)}</p>
+      <div class="stack"><button class="btn" data-act="export-backup">Export a backup</button><button class="btn" data-act="export-text">Export all cards for Anki</button><button class="btn" data-act="go" data-to="import">Import cards or a backup</button></div>
+    </section>
+    <section class="group"><h2>Phone and computer</h2>
+      ${store.mode === 'db' ? '<p class="lede">Open this same link on your computer, signed in to the same Claude account, to add cards or study there. Changes sync both ways.</p>' : ''}
+      <p class="lede">To open this like an app on iPhone, tap Share in Safari, then Add to Home Screen.</p>
+      <div class="stack"><button class="btn" data-act="shortcuts">Keyboard shortcuts</button></div>
+    </section>
+    <section class="group"><h2>About</h2>
+      <p class="lede">Scheduling uses FSRS-5, the algorithm in recent versions of Anki, with its default parameters.</p>
+    </section>
+  </main></div>`;
+}
+
+/* ---------- stats ---------- */
+function heatSvg(now) {
+  const today = dayIdx(now), weeks = 17, dow = (new Date(today * 864e5).getUTCDay() + 6) % 7, start = today - dow - (weeks - 1) * 7;
+  let max = 1;
+  const vals = [];
+  for (let i = 0; i < weeks * 7; i++) { const di = start + i, v = di > today ? -1 : (histDay(di).c || 0); vals.push(v); if (v > max) max = v; }
+  const cell = 14, gap = 3, w = weeks * (cell + gap) - gap, h = 7 * (cell + gap) - gap;
+  let r = '';
+  vals.forEach((v, i) => {
+    if (v < 0) return;
+    const lvl = v === 0 ? 0 : Math.min(4, Math.ceil(v / max * 4));
+    r += `<rect x="${Math.floor(i / 7) * (cell + gap)}" y="${(i % 7) * (cell + gap)}" width="${cell}" height="${cell}" rx="3" class="h${lvl}"><title>${esc(dateLabel(start + i))}: ${v} ${plural(v, 'card')}</title></rect>`;
+  });
+  return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Cards studied each day over the last ${weeks} weeks">${r}</svg>`;
+}
+function forecastSvg(fc) {
+  const max = Math.max(1, ...fc), bw = 18, gap = 6, ch = 84, w = fc.length * (bw + gap) - gap, h = ch + 18;
+  let r = '';
+  fc.forEach((v, i) => {
+    const bh = v ? Math.max(3, Math.round(v / max * ch)) : 0;
+    r += `<rect class="fbar" x="${i * (bw + gap)}" y="${ch - bh}" width="${bw}" height="${bh}" rx="3"><title>${i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : 'In ' + i + ' days'}: ${v}</title></rect>`;
+  });
+  r += `<text x="0" y="${h - 2}">Today</text><text x="${w}" y="${h - 2}" text-anchor="end">In 2 weeks</text>`;
+  return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Reviews due over the next two weeks">${r}</svg>`;
+}
+function viewStats() {
+  const now = Date.now(), s = collectStats(now), h = histDay(dayIdx(now)), streak = streakDays(now), c = s.counts;
+  const fcTotal = s.forecast.reduce((a, b) => a + b, 0);
+  return `<div class="view"><header class="bar">${backBtn('Decks')}<span class="grow"></span></header>
+  <main class="scroll"><h1 class="title">Stats</h1>
+    <div class="kv">
+      <span>Studied today</span><span>${fmtNum(h.c || 0)} ${plural(h.c || 0, 'card')}</span>
+      <span>Time today</span><span>${esc(fmtDuration(h.ms || 0))}</span>
+      <span>Streak</span><span>${fmtNum(streak)} ${plural(streak, 'day')}</span>
+      <span>Estimated recall right now</span><span>${s.recall == null ? '–' : Math.round(s.recall * 100) + '%'}</span>
+    </div>
+    <section class="group"><h2>Daily activity</h2><div class="chart">${heatSvg(now)}</div></section>
+    <section class="group"><h2>Due in the next two weeks: ${fmtNum(fcTotal)}</h2><div class="chart">${forecastSvg(s.forecast)}</div></section>
+    <section class="group"><h2>Cards</h2><div class="kv">
+      <span>New</span><span>${fmtNum(c.nw)}</span><span>Learning</span><span>${fmtNum(c.lrn)}</span>
+      <span>Young</span><span>${fmtNum(c.young)}</span><span>Mature</span><span>${fmtNum(c.mature)}</span>
+      <span>Suspended</span><span>${fmtNum(c.sus)}</span><span>Total</span><span>${fmtNum(c.total)}</span>
+    </div><p class="hint">Mature cards come back 21 or more days apart.</p></section>
+  </main></div>`;
+}
+
+/* ---------- import ---------- */
+const impState = () => ui.imp || (ui.imp = { text: '', fileName: '', sep: 'auto', deck: '', newName: '', useFileDecks: true, skipDup: true, parsed: null });
+function impDynHtml() {
+  const imp = impState(), p = imp.parsed, ds = decks();
+  if (!p) return '';
+  if (p.backup) {
+    const b = p.backup, nd = Object.keys(b.decks || {}).length, nn = Object.keys(b.notes || {}).length;
+    const when = b.exported && !isNaN(new Date(b.exported)) ? new Date(b.exported).toLocaleDateString() : 'an earlier date';
+    return `<p class="summary">Backup from ${esc(when)} with ${fmtNum(nd)} ${plural(nd, 'deck')} and ${fmtNum(nn)} ${plural(nn, 'note')}. Cards you already have keep whichever progress is newer.</p>`;
+  }
+  if (!p.rows.length) return '<p class="msg err">No cards found. Check the separator, or put one card per line.</p>';
+  const deckCount = new Set(p.rows.map(r => r.deckName).filter(Boolean)).size;
+  const sample = p.rows.slice(0, 3).map(r => `<div><b>${esc(snippet(r.f).slice(0, 80))}</b><span class="arrow">→</span>${esc(snippet(r.b).slice(0, 80))}${r.k !== 'b' ? ` <span class="hint">(${r.k === 'c' ? 'cloze' : 'both ways'})</span>` : ''}</div>`).join('');
+  const useFile = p.hasDecks && imp.useFileDecks, isNew = !deckById(imp.deck);
+  const dest = p.hasDecks ? `<label class="check"><input type="checkbox" data-imp="useFileDecks"${imp.useFileDecks ? ' checked' : ''}> Use the deck names in the file</label>` : '';
+  const pick = useFile ? '' : `<label class="fld"><span class="lbl">Add to deck</span><select data-imp="deck">${ds.map(d => `<option value="${d.id}"${d.id === imp.deck ? ' selected' : ''}>${esc(deckPlain(d.name))}</option>`).join('')}<option value="__new"${isNew ? ' selected' : ''}>New deck</option></select></label>`
+    + (isNew ? `<label class="fld"><span class="lbl">New deck name</span><input type="text" data-imp="newName" value="${esc(imp.newName)}" placeholder="${esc(imp.fileName ? imp.fileName.replace(/\.[^.]+$/, '') : 'Imported')}" maxlength="120"></label>` : '');
+  return `<p class="summary">Found ${fmtNum(p.rows.length)} ${plural(p.rows.length, 'card')}${deckCount ? ` in ${deckCount} ${plural(deckCount, 'deck')}` : ''}.</p><div class="preview-rows">${sample}</div>${dest}${pick}<label class="check"><input type="checkbox" data-imp="skipDup"${imp.skipDup ? ' checked' : ''}> Skip cards that are already in the deck</label>`;
+}
+function impBtnHtml() {
+  const p = impState().parsed, ok = !!(p && (p.backup || p.rows.length));
+  const label = !p ? 'Import' : p.backup ? 'Restore backup' : p.rows.length ? `Import ${fmtNum(p.rows.length)} ${plural(p.rows.length, 'card')}` : 'Import';
+  return `<button class="btn primary big" data-act="run-import"${ok ? '' : ' disabled'}>${esc(label)}</button>`;
+}
+function viewImport() {
+  const imp = impState(), fromFile = !!imp.fileName;
+  const sepOpts = [['auto', 'Detect automatically'], ['tab', 'Tab'], ['comma', 'Comma'], ['semicolon', 'Semicolon'], ['pipe', 'Vertical bar ( | )'], ['dash', 'Dash ( - )']]
+    .map(([v, l]) => `<option value="${v}"${imp.sep === v ? ' selected' : ''}>${esc(l)}</option>`).join('');
+  return `<div class="view"><header class="bar">${backBtn('Back')}<span class="grow"></span></header>
+  <main class="scroll"><h1 class="title">Import</h1>
+    <p class="lede">Bring in cards from Anki, a spreadsheet, or a backup from this app.</p>
+    <div class="stack"><button class="btn" data-act="pick-file">${fromFile ? 'Choose a different file' : 'Choose a file'}</button></div>
+    <p class="hint fine-only drop-hint">You can also drop a file anywhere on this page.</p>
+    ${fromFile ? `<p class="hint">${esc(imp.fileName)}</p>` : ''}
+    <section class="group form">
+      <label class="fld"><span class="lbl">${fromFile ? 'Or paste text instead' : 'Or paste text'}</span><textarea id="imp-text" rows="4" placeholder="One card per line: front, then a tab, comma or semicolon, then back">${fromFile ? '' : esc(imp.text)}</textarea></label>
+      <label class="fld"><span class="lbl">Separator</span><select data-imp="sep">${sepOpts}</select></label>
+      <div id="imp-dyn" class="form">${impDynHtml()}</div>
+    </section>
+    <details class="help"><summary>Moving from Anki</summary>
+      <p>In Anki on a computer, choose File › Export, pick “Notes in Plain Text (.txt)”, and tick “Include deck name” and “Include notetype name”. Then choose that file here.</p>
+      <p>Text, cloze cards and math come across. Images and audio don’t, and progress starts fresh.</p>
+    </details>
+  </main><footer class="dock" id="imp-dock">${impBtnHtml()}</footer></div>`;
+}
+
+/* ---------- routing ---------- */
+const VIEWS = { home: viewHome, deck: viewDeck, study: viewStudy, add: viewAdd, edit: viewEdit, browse: viewBrowse, prefs: viewPrefs, stats: viewStats, import: viewImport };
+function parseHash() {
+  const m = location.hash.replace(/^#/, '').match(/^([a-z]+)(?:-([A-Za-z0-9]+))?$/);
+  return m && VIEWS[m[1]] ? { name: m[1], arg: m[2] || '' } : { name: 'home', arg: '' };
+}
+const hashOf = r => '#' + r.name + (r.arg ? '-' + r.arg : '');
+function route(initial) {
+  const r = parseHash(), h = hashOf(r), st = ui.navStack;
+  if (ui.replacing || initial === true) { if (st.length) st[st.length - 1] = h; else st.push(h); ui.replacing = false; }
+  else if (st.length >= 2 && st[st.length - 2] === h) st.pop();
+  else if (st[st.length - 1] !== h) st.push(h);
+  const prev = ui.route;
+  ui.route = r;
+  if (initial === true || prev.name !== r.name || prev.arg !== r.arg) enterRoute(r, prev);
+  closeSheet();
+  render();
+}
+function enterRoute(r, prev) {
+  if (r.name === 'add') {
+    if (!ui.addDraft) ui.addDraft = newAddDraft();
+    if (deckById(r.arg)) ui.addDraft.dk = r.arg;
+    ui.focusField = isTouch() ? null : 'f';
+  }
+  if (r.name === 'edit') ui.editDraft = null;
+  if (r.name === 'browse' && !(prev && prev.name === 'edit')) { ui.browse.deck = deckById(r.arg) ? r.arg : 'all'; ui.browse.limit = 100; ui.browse.scroll = 0; ui.browse.selecting = false; ui.browse.sel = new Set(); ui.browse.lastIdx = null; }
+}
+function go(name, arg = '', replace = false) {
+  const h = hashOf({ name, arg });
+  if (location.hash === h || (h === '#home' && !location.hash)) { if (replace) ui.replacing = true; route(); return; }
+  if (replace) { ui.replacing = true; location.replace(h); } else location.hash = h;
+}
+function parentRoute() {
+  const { name, arg } = ui.route;
+  if ((name === 'study' || name === 'add' || name === 'browse') && deckById(arg)) return ['deck', arg];
+  if (name === 'edit') { const rec = state.index.get(arg); return rec ? ['browse', rec.note.dk] : ['home', '']; }
+  return ['home', ''];
+}
+function editDirty() {
+  const d = ui.editDraft, rec = d && state.index.get(d.nid);
+  if (!rec) return false;
+  const n = rec.note;
+  return d.f !== (n.f || '') || d.b !== (n.b || '') || d.dk !== n.dk || d.k !== noteKind(n);
+}
+function back() {
+  if (ui.route.name === 'edit' && editDirty()) {
+    confirmSheet({ title: 'Discard your changes?', confirm: 'Discard', danger: true, onConfirm: () => { ui.editDraft = null; doBack(); } });
+    return;
+  }
+  doBack();
+}
+function doBack() {
+  if (ui.navStack.length > 1) history.back();
+  else { const [n, a] = parentRoute(); go(n, a, true); }
+}
+
+/* ---------- rendering ---------- */
+const app = document.getElementById('app');
+function applyLook() {
+  const st = S(), root = document.documentElement;
+  root.setAttribute('data-cards', st.cardStyle);
+  if (st.look === 'light' || st.look === 'dark') root.setAttribute('data-look', st.look); else root.removeAttribute('data-look');
+}
+function render() {
+  clearTimeout(ui.studyTimer);
+  applyLook();
+  if (!state.loaded) { app.innerHTML = viewLoading(); return; }
+  let html;
+  try { html = (VIEWS[ui.route.name] || viewHome)(ui.route.arg); }
+  catch (e) {
+    console.error(e);
+    html = `<div class="view"><header class="bar">${backBtn('Decks')}</header><main class="scroll"><h1 class="title">Something went wrong</h1><p class="lede">This screen couldn’t be shown. Your cards are safe.</p><button class="btn" data-act="go" data-to="home">Go to decks</button></main></div>`;
+  }
+  if (html === '') return;
+  app.dataset.view = ui.route.name;
+  app.innerHTML = html;
+  afterRender();
+}
+/* ---------- card sizing: grow or shrink the text to suit the card ---------- */
+let fitToken = 0;
+function scheduleFit(card) {
+  const token = ++fitToken, s = ui.session, key = s && s.cur ? s.cur.nid + ':' + s.cur.ord : '';
+  const cached = s && key && s.fitKey === key ? s.fs : null;
+  if (cached) card.style.setProperty('--fs', String(cached));
+  const live = () => token === fitToken && card.isConnected;
+  const show = () => { if (card.isConnected) card.classList.remove('fitting'); };
+  const safety = setTimeout(show, 2500);
+  (async () => {
+    try {
+      await typeset(card);
+      // Formulas use a small font of their own for spacing; measure only once it has loaded.
+      void card.offsetHeight;
+      if (document.fonts && document.fonts.status === 'loading') await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1200))]);
+      if (!live()) return;
+      const fs = fitCard(card, cached);
+      if (s && ui.session === s) { s.fitKey = key; s.fs = fs; }
+    } catch (e) { /* keep the default size */ }
+    clearTimeout(safety);
+    show();
+    // Check again once the card has settled, and shrink a little if anything now wraps or overflows.
+    setTimeout(() => { if (live() && s && ui.session === s && s.fitKey === key) s.fs = fitCard(card, s.fs); }, 450);
+  })();
+}
+function fitCard(card, cached) {
+  const q = card.querySelector('.q'), rule = card.querySelector('.rule'), a = card.querySelector('.a');
+  if (!q || !rule || !a) return 1;
+  const ans = a.querySelector('.ans'), availH = card.clientHeight, availW = card.clientWidth;
+  if (!availH || !availW) return cached || 1;
+  const set = fs => card.style.setProperty('--fs', String(Math.round(fs * 1000) / 1000));
+  const height = () => {
+    const cs = getComputedStyle(a);
+    return q.offsetHeight + rule.offsetHeight + (ans ? ans.offsetHeight + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) : 0);
+  };
+  const displays = Array.from(card.querySelectorAll('.m[data-d="1"]'));
+  const wideOK = () => card.scrollWidth <= availW + 1 && displays.every(m => m.scrollWidth <= m.clientWidth + 1);
+  // How many lines a formula wraps onto: pieces that overlap vertically sit on the same line.
+  const inline = Array.from(card.querySelectorAll('.m[data-d="0"]'));
+  const lines = m => {
+    const rs = Array.from(m.querySelectorAll('svg')).map(x => x.getBoundingClientRect()).filter(r => r.width > 0).sort((x, y) => x.top - y.top);
+    let n = 0, bottom = -Infinity;
+    for (const r of rs) { if (r.top >= bottom - 2) { n++; bottom = r.bottom; } else bottom = Math.max(bottom, r.bottom); }
+    return Math.max(1, n);
+  };
+  const search = (lo, hi, ok) => { for (let i = 0; i < 9; i++) { const mid = (lo + hi) / 2; set(mid); if (ok()) lo = mid; else hi = mid; } set(lo); return lo; };
+  // Fill about three quarters of the card; grow more on big screens, never shrink below 85%,
+  // and stop growing before any formula has to wrap onto an extra line.
+  const minFs = 0.85, maxFs = availW >= 560 ? 1.7 : 1.3, roomy = availH * 0.78;
+  const fitsIn = limit => height() <= limit && wideOK();
+  if (cached) {
+    const base = card.__fitBase && card.__fitBase.length === inline.length ? card.__fitBase : null;
+    const ok = () => fitsIn(availH) && (!base || inline.every((m, i) => lines(m) <= base[i]));
+    set(cached);
+    return ok() ? cached : search(minFs, cached, ok);
+  }
+  set(1);
+  const base = card.__fitBase = inline.map(lines);
+  if (!fitsIn(roomy)) return fitsIn(availH) ? 1 : search(minFs, 1, () => fitsIn(availH));
+  const best = search(1, maxFs, () => fitsIn(roomy) && inline.every((m, i) => lines(m) <= base[i]));
+  const fs = best > 1 ? Math.max(1, best * 0.97) : best;   // a little margin so nothing sits right at the edge
+  set(fs);
+  return fs;
+}
+function afterRender() {
+  $$('textarea[data-bind]', app).forEach(autoGrow);
+  $$('[data-math]', app).forEach(el => { typeset(el); });
+  if (ui.focusField) {
+    const t = $(`[data-bind="${ui.focusField}"]`, app);
+    ui.focusField = null;
+    if (t) { t.focus(); try { const L = t.value.length; t.setSelectionRange(L, L); } catch (e) { /* ignore */ } }
+  }
+  if (ui.route.name === 'browse') {
+    const sc = $('.scroll', app);
+    if (sc && ui.browse.scroll) { sc.scrollTop = ui.browse.scroll; ui.browse.scroll = 0; }
+    if (ui.focusSearch) { ui.focusSearch = false; const q = $('#browse-q', app); if (q) q.focus(); }
+  }
+  if (ui.route.name === 'study') { const card = $('.stage .card', app); if (card) scheduleFit(card); }
+  const s = ui.session;
+  if (ui.route.name === 'study' && s && !s.cur && s.next) {
+    ui.studyTimer = setTimeout(() => {
+      if (ui.route.name === 'study' && ui.session === s) { pickNext(s); s.anim = true; render(); }
+    }, Math.max(1000, s.next - LEARN_AHEAD - Date.now() + 500));
+  }
+}
+function autoGrow(t) { t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight + 3, 440) + 'px'; }
+let refreshQueued = false;
+function scheduleRefresh() {
+  if (refreshQueued) return;
+  refreshQueued = true;
+  requestAnimationFrame(() => { refreshQueued = false; refresh(); });
+}
+function refresh() {
+  if (!state.loaded) return;
+  const name = ui.route.name;
+  if (name === 'home' || name === 'deck' || name === 'stats') { if (!$('#sheet-root').firstChild) renderKeepScroll(); }
+  else if (name === 'browse') { const el = $('#browse-list'); if (el) el.innerHTML = browseListHtml(); }
+  else if (name === 'study') {
+    const s = ui.session;
+    if (!s) return;
+    if (s.cur && !curCard(s)) { pickNext(s); s.anim = true; render(); return; }
+    if (!s.cur) { pickNext(s); if (s.cur) { s.anim = true; render(); } return; }
+    s.counts = buildQueue(s.decks, Date.now()).counts;
+    const el = $('#counts');
+    if (el) el.innerHTML = countsHtml(s);
+  } else if (name === 'edit' && !state.index.has(ui.route.arg)) redirect('home');
+}
+function renderKeepScroll() {
+  const sc = $('.scroll', app), top = sc ? sc.scrollTop : 0;
+  render();
+  const sc2 = $('.scroll', app);
+  if (sc2) sc2.scrollTop = top;
+}
+
+/* ---------- sheets and toasts ---------- */
+function openSheet(inner, label) {
+  const root = $('#sheet-root');
+  root.innerHTML = `<div class="sheet-wrap"><div class="sheet-backdrop" data-act="sheet-close"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(label || 'Options')}">${inner}</div></div>`;
+  const wrap = root.firstElementChild;
+  $('#toast').classList.remove('show');
+  requestAnimationFrame(() => wrap.classList.add('open'));
+  const f = root.querySelector('input') || root.querySelector('.sheet button');
+  if (f) { try { f.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
+}
+function closeSheet() { const root = $('#sheet-root'); if (root && root.firstChild) root.innerHTML = ''; ui.sheet = null; }
+function actionSheet(title, actions) {
+  ui.sheet = { actions };
+  openSheet(`${title ? `<h3>${esc(title)}</h3>` : ''}<div class="sheet-actions">${actions.map((a, i) => `<button class="btn${a.danger ? ' danger' : ''}" data-act="sheet-pick" data-i="${i}">${esc(a.label)}</button>`).join('')}<button class="btn ghost" data-act="sheet-close">Cancel</button></div>`, title);
+}
+function confirmSheet({ title, message, confirm, danger, onConfirm }) {
+  ui.sheet = { actions: [{ fn: onConfirm }] };
+  openSheet(`<h3>${esc(title)}</h3>${message ? `<p>${esc(message)}</p>` : ''}<div class="sheet-actions"><button class="btn ${danger ? 'danger-fill' : 'primary'}" data-act="sheet-pick" data-i="0">${esc(confirm)}</button><button class="btn ghost" data-act="sheet-close">Cancel</button></div>`, title);
+}
+function promptSheet({ title, value, placeholder, confirm, onSubmit }) {
+  ui.sheet = { submit: onSubmit };
+  openSheet(`<h3>${esc(title)}</h3><input type="text" id="sheet-input" value="${esc(value || '')}" placeholder="${esc(placeholder || '')}" maxlength="120" autocomplete="off" enterkeyhint="done"><div class="sheet-actions"><button class="btn primary" data-act="sheet-submit">${esc(confirm)}</button><button class="btn ghost" data-act="sheet-close">Cancel</button></div>`, title);
+}
+function submitPrompt() {
+  const s = ui.sheet, inp = $('#sheet-input');
+  if (!s || !s.submit || !inp) return;
+  const v = inp.value.trim();
+  if (!v) { inp.focus(); return; }
+  closeSheet();
+  s.submit(v);
+}
+function showExportSheet(data) {
+  openSheet(`<h3>Copy your export</h3><p>Saving files isn’t available here, so copy this text and keep it somewhere safe, like a note or an email to yourself.</p><textarea class="export-box" id="export-box" readonly>${esc(data)}</textarea><div class="sheet-actions"><button class="btn primary" data-act="copy-export">Copy</button><button class="btn ghost" data-act="sheet-close">Close</button></div>`, 'Export');
+}
+function shortcutsSheet() {
+  const kb = (...keys) => keys.map(k => `<span class="kbd kbd-show">${esc(k)}</span>`).join('');
+  const row = (keys, text) => `<div class="info-row"><span>${keys}</span><span>${esc(text)}</span></div>`;
+  openSheet(`<h3>Keyboard shortcuts</h3>
+    <section class="sc"><h4>Studying</h4>${row(kb('Space'), 'Show the answer, then answer Good')}${row(kb('1', '2', '3', '4'), 'Again, Hard, Good, Easy')}${row(kb('Z'), 'Undo the last answer')}${row(kb('E'), 'Edit the card')}${row(kb('Esc'), 'Go back')}</section>
+    <section class="sc"><h4>Everywhere else</h4>${row(kb('A'), 'Add cards')}${row(kb('B'), 'Browse cards')}${row(kb('S'), 'Study')}${row(kb('/'), 'Search cards')}${row(kb('?'), 'Show this list')}</section>
+    <section class="sc"><h4>Adding and editing</h4>${row(kb(MOD, 'Enter'), 'Add the card, or save changes')}${row(kb('Tab'), 'Move from front to back')}${row(kb(MOD, 'B'), 'Bold')}${row(kb(ALT, 'C'), 'Hide the selection as a cloze')}${row(kb(ALT, 'M'), 'Turn the selection into math')}${row(kb('Esc'), 'Done')}</section>
+    <div class="sheet-actions"><button class="btn ghost" data-act="sheet-close">Close</button></div>`, 'Keyboard shortcuts');
+}
+function copyExport() {
+  const box = $('#export-box');
+  if (!box) return;
+  const manual = () => { box.focus(); box.select(); toast('Text selected. Copy it from the menu.'); };
+  const legacy = () => { try { box.select(); if (document.execCommand('copy')) toast('Copied'); else manual(); } catch (e) { manual(); } };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(box.value).then(() => toast('Copied'), legacy);
+  else legacy();
+}
+let toastTimer = 0;
+function toast(msg) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+}
+const toasted = new Set();
+function toastOnce(k, msg) { if (toasted.has(k)) return; toasted.add(k); toast(msg); }
+
+/* ---------- form actions ---------- */
+function fieldMsg(id, text) { const el = document.getElementById(id); if (el) el.textContent = text || ''; }
+function validateDraft(d) {
+  if (!d.f.trim()) return 'Write something on the front first.';
+  if (d.k === 'c' && !clozeOrds(d.f).length) return 'Add a cloze: select a word and tap Cloze, or type {{c1::word}}.';
+  if (!deckById(d.dk)) return 'Choose a deck first.';
+  return '';
+}
+function addFromDraft() {
+  const d = ui.addDraft;
+  if (!d) return;
+  if (!deckById(d.dk) && !decks().length) d.dk = createDeck('My deck');
+  const err = validateDraft(d);
+  if (err) { fieldMsg('msg-f', err); return; }
+  const k = effKind(d), f = d.f.trim(), b = d.b.trim();
+  addNote({ dk: d.dk, k, f, b });
+  try { localStorage.setItem('fc-add', JSON.stringify({ dk: d.dk, k: d.k })); } catch (e) { /* ignore */ }
+  const n = k === 'c' ? clozeOrds(f).length : (k === 'r' && b ? 2 : 1);
+  d.f = ''; d.b = '';
+  ui.focusField = 'f';
+  render();
+  toast(n > 1 ? `${n} cards added` : 'Card added');
+}
+function saveEdit() {
+  const d = ui.editDraft, rec = d && state.index.get(d.nid);
+  if (!rec) return;
+  const err = validateDraft(d);
+  if (err) { fieldMsg('msg-f', err); return; }
+  updateNote(d.nid, { dk: d.dk, k: effKind(d), f: d.f.trim(), b: d.b.trim() });
+  rebuildIndex();
+  if (ui.session) ui.session.fitKey = null;
+  ui.editDraft = null;
+  toast('Saved');
+  doBack();
+}
+const editRec = () => ui.editDraft && state.index.get(ui.editDraft.nid);
+function dropUndo(nid) { if (ui.session) ui.session.undo = ui.session.undo.filter(u => u.nid !== nid); }
+function noteSuspend() {
+  const rec = editRec();
+  if (!rec) return;
+  const n = rec.note, live = liveCards(n), allSus = live.every(o => n.cards[o].sus), p = {};
+  for (const o of live) p[o] = { sus: allSus ? null : 1 };
+  mutChunk(rec.cid, { notes: { [ui.editDraft.nid]: { cards: p } } });
+  render();
+  toast(allSus ? 'Unsuspended' : 'Suspended');
+}
+function noteReset() {
+  const rec = editRec();
+  if (!rec) return;
+  const nid = ui.editDraft.nid;
+  confirmSheet({
+    title: 'Reset progress?', message: 'This card will be treated as new again.', confirm: 'Reset', danger: true,
+    onConfirm: () => {
+      const p = {};
+      for (const o of liveCards(rec.note)) p[o] = freshCard();
+      mutChunk(rec.cid, { notes: { [nid]: { cards: p } } });
+      dropUndo(nid);
+      render();
+      toast('Progress reset');
+    },
+  });
+}
+function noteDelete() {
+  const rec = editRec();
+  if (!rec) return;
+  const nid = ui.editDraft.nid;
+  confirmSheet({
+    title: 'Delete this card?', message: 'This can’t be undone.', confirm: 'Delete', danger: true,
+    onConfirm: () => { deleteNote(nid); dropUndo(nid); ui.editDraft = null; toast('Card deleted'); doBack(); },
+  });
+}
+function wrapTool(w) {
+  const d = draft();
+  if (!d) return;
+  const field = w === 'cloze' ? 'f' : (ui.lastField === 'b' ? 'b' : 'f');
+  const ta = $(`textarea[data-bind="${field}"]`, app);
+  if (!ta) return;
+  const v = ta.value, sel = ui.sel && ui.sel.field === field ? ui.sel : { start: v.length, end: v.length };
+  const start = Math.min(sel.start, v.length), end = Math.min(Math.max(sel.end, start), v.length), inner = v.slice(start, end);
+  let pre = '**', post = '**';
+  if (w === 'math') { pre = '$'; post = '$'; }
+  else if (w === 'cloze') { const o = clozeOrds(d.f); pre = `{{c${o.length ? Math.max(...o) + 1 : 1}::`; post = '}}'; }
+  const nv = v.slice(0, start) + pre + inner + post + v.slice(end);
+  ta.value = nv;
+  d[field] = nv;
+  const caret = inner ? start + pre.length + inner.length + post.length : start + pre.length;
+  ta.focus();
+  try { ta.setSelectionRange(caret, caret); } catch (e) { /* ignore */ }
+  ui.sel = { field, start: caret, end: caret };
+  ui.lastField = field;
+  autoGrow(ta);
+  liveForm();
+}
+let liveTimer = 0;
+function findDup(dk, f) {
+  const key = normFront(f);
+  if (!key) return false;
+  for (const rec of state.index.values()) if (rec.note.dk === dk && normFront(rec.note.f) === key) return true;
+  return false;
+}
+function liveForm() {
+  clearTimeout(liveTimer);
+  liveTimer = setTimeout(() => {
+    const d = draft();
+    if (!d) return;
+    const pv = previewHtml(d), box = $('#preview'), empty = $('#pv-empty');
+    if (box) { box.innerHTML = pv; box.hidden = !pv; typeset(box); }
+    if (empty) empty.hidden = !!pv;
+    const hint = $('#kind-hint');
+    if (hint) hint.textContent = kindHint(d);
+    const lbl = $('#add-label');
+    if (lbl) lbl.textContent = addLabel(d);
+    fieldMsg('msg-f', '');
+    fieldMsg('msg-dup', ui.route.name === 'add' && deckById(d.dk) && findDup(d.dk, d.f) ? 'This deck already has a card with the same front.' : '');
+  }, 160);
+}
+function onDeckSelect(t) {
+  const d = draft();
+  if (!d) return;
+  if (t.value === '__new') {
+    t.value = deckById(d.dk) ? d.dk : '';
+    promptSheet({ title: 'New deck', placeholder: 'Deck name', confirm: 'Create deck', onSubmit: name => { d.dk = createDeck(name); render(); } });
+    return;
+  }
+  d.dk = t.value;
+  liveForm();
+}
+function savePref(el) {
+  const k = el.dataset.pref, cur = S(), next = Object.assign({}, cur);
+  if (k === 'retention') next.retention = Math.min(0.99, Math.max(0.7, Number(el.value) / 100));
+  else if (k === 'learn' || k === 'relearn') {
+    const steps = parseSteps(el.value);
+    if (!steps) { el.value = fmtSteps(cur[k]); toast('Use steps like 10m or 1m 10m, with s, m, h or d.'); return; }
+    next[k] = steps;
+  } else if (k === 'dayStart') next.dayStart = Number(el.value);
+  else if (k === 'cardStyle' || k === 'look' || k === 'newOrder') next[k] = el.value;
+  else {
+    const v = parseInt(el.value, 10);
+    if (!Number.isFinite(v) || v < 0) { el.value = cur[k]; return; }
+    next[k] = v;
+  }
+  const clean = sanitizeSettings(next);
+  if (k === 'learn' || k === 'relearn') el.value = fmtSteps(clean[k]);
+  else if (k !== 'retention' && k !== 'dayStart') el.value = clean[k];
+  mutProfile({ settings: clean, settingsM: Date.now() });
+  applyLook();
+  toast('Saved');
+}
+function saveLadder(el) {
+  const [r, i] = el.dataset.lad.split(',').map(Number), rows = S().ladder.map(x => x.slice());
+  const old = rows[r] && rows[r][i];
+  const raw = el.value.trim(), v = raw ? parseSteps(raw) : (i === 3 ? [] : null);
+  const ok = v && (i === 3 ? (v.length === 0 || (v.length === 1 && v[0] >= 1440)) : (v.length === 1 && v[0] < 1440));
+  if (!ok || !rows[r]) {
+    el.value = old ? fmtSteps([old]) : '';
+    toast(i === 3 ? 'Easy takes whole days, like 2d. Leave it empty to let FSRS decide.' : 'Use minutes or hours, like 5m or 2h.');
+    return;
+  }
+  if (i === 3) { if (v.length) rows[r][3] = Math.round(v[0] / 1440) * 1440; else rows[r].length = 3; }
+  else rows[r][i] = v[0];
+  const clean = sanitizeSettings(Object.assign({}, S(), { ladder: rows }));
+  const now = clean.ladder[r] && clean.ladder[r][i];
+  el.value = now ? fmtSteps([now]) : '';
+  mutProfile({ settings: clean, settingsM: Date.now() });
+  toast('Saved');
+}
+function onImpChange(t) {
+  const imp = impState(), k = t.dataset.imp;
+  if (k === 'sep') { imp.sep = t.value; reparseImport(); return; }
+  if (k === 'useFileDecks' || k === 'skipDup') imp[k] = t.checked;
+  else if (k === 'deck') imp.deck = t.value;
+  else if (k === 'newName') { imp.newName = t.value; return; }
+  updateImpDyn();
+}
+function reparseImport() { const imp = impState(); imp.parsed = parseImport(imp.text, imp.sep); updateImpDyn(); }
+function updateImpDyn() {
+  const dyn = $('#imp-dyn'), dock = $('#imp-dock');
+  if (dyn) dyn.innerHTML = impDynHtml();
+  if (dock) dock.innerHTML = impBtnHtml();
+}
+function onFile(input) { const file = input.files && input.files[0]; if (file) onFileObj(file); }
+async function onFileObj(file) {
+  if (file.size > 30 * 1024 * 1024) { toast('That file is too large to import here.'); return; }
+  let text = '';
+  try { text = await file.text(); } catch (e) { toast('Couldn’t read that file.'); return; }
+  const imp = impState();
+  imp.text = text; imp.fileName = file.name; imp.parsed = parseImport(text, imp.sep);
+  if (ui.route.name === 'import') render(); else go('import');
+}
+
+/* ---------- menus ---------- */
+function deckMenu(id) {
+  const d = deckById(id);
+  if (!d) return;
+  actionSheet(deckPlain(d.name), [
+    { label: 'Rename deck', fn: () => promptSheet({ title: 'Rename deck', value: d.name, confirm: 'Save', onSubmit: name => { mutProfile({ decks: { [id]: { name: cleanName(name), m: Date.now() } } }); render(); } }) },
+    { label: 'Export as text', fn: () => saveFile(safeName(d.name) + '.txt', exportText(id)) },
+    {
+      label: 'Delete deck', danger: true, fn: () => {
+        const cnt = countNotes(id);
+        confirmSheet({
+          title: `Delete “${deckPlain(d.name)}”?`, confirm: 'Delete deck', danger: true,
+          message: cnt ? `This also deletes its ${fmtNum(cnt)} ${plural(cnt, 'card')}. Export it first if you might want them later.` : 'This deck is empty.',
+          onConfirm: () => { deleteDeck(id); ui.session = null; go('home', '', true); toast('Deck deleted'); },
+        });
+      },
+    },
+  ]);
+}
+function createSample() {
+  const id = createDeck('Sample deck'), t = Date.now();
+  [
+    ['b', 'What is the capital of Australia?', 'Canberra'],
+    ['r', 'la biblioteca', 'the library'],
+    ['c', 'Mitochondria are the {{c1::powerhouse}} of the {{c2::cell}}.', ''],
+    ['b', 'Area of a circle with radius $r$', '$A = \\pi r^2$'],
+    ['b', 'Who painted the Mona Lisa?', 'Leonardo da Vinci'],
+    ['r', 'el perro', 'the dog'],
+    ['b', 'Derivative of $\\sin x$', '$\\cos x$'],
+    ['c', 'The Treaty of Westphalia was signed in {{c1::1648}}.', 'It ended the Thirty Years’ War.'],
+    ['b', 'What is the largest planet in the solar system?', 'Jupiter'],
+    ['b', '$$\\int_0^1 x^2\\,dx$$', '$\\frac{1}{3}$'],
+  ].forEach(([k, f, b], i) => addNote({ dk: id, k, f, b, c: t + i }));
+  go('deck', id);
+  toast('Sample deck added');
+}
+
+/* ---------- actions ---------- */
+const ACT = {
+  go: el => go(el.dataset.to, el.dataset.arg || ''),
+  back: () => back(),
+  'open-deck': el => go('deck', el.dataset.id),
+  'new-deck': () => promptSheet({ title: 'New deck', placeholder: 'Deck name', confirm: 'Create deck', onSubmit: name => go('deck', createDeck(name)) }),
+  sample: () => createSample(),
+  'deck-menu': el => deckMenu(el.dataset.id),
+  reveal: () => reveal(),
+  rate: el => rate(+el.dataset.g),
+  undo: () => undo(),
+  'study-menu': () => studyMenu(),
+  'more-new': el => learnMore(el.dataset.id),
+  kind: el => { const d = draft(); if (d) { d.k = el.dataset.k; render(); } },
+  wrap: el => wrapTool(el.dataset.w),
+  'add-card': () => addFromDraft(),
+  'save-edit': () => saveEdit(),
+  'note-suspend': () => noteSuspend(),
+  'note-reset': () => noteReset(),
+  'note-delete': () => noteDelete(),
+  edit: (el, e) => {
+    if (ui.route.name === 'browse') {
+      if (ui.browse.selecting) { toggleBrowseSel(el, e); return; }
+      const sc = $('.scroll', app); ui.browse.scroll = sc ? sc.scrollTop : 0;
+    }
+    go('edit', el.dataset.id);
+  },
+  'browse-select': () => { const b = ui.browse; b.selecting = !b.selecting; b.sel = new Set(); b.lastIdx = null; renderKeepScroll(); },
+  'browse-all': () => { const b = ui.browse, res = browseResults(); b.sel = b.sel && b.sel.size >= res.length ? new Set() : new Set(res.map(([nid]) => nid)); refreshBrowse(); },
+  'browse-delete': () => deleteSelected(),
+  shortcuts: () => shortcutsSheet(),
+  'browse-more': () => { ui.browse.limit += 200; const el = $('#browse-list'); if (el) el.innerHTML = browseListHtml(); },
+  'pick-file': () => { const f = $('#file-input'); f.value = ''; f.click(); },
+  'run-import': () => runImport(),
+  'export-backup': () => saveFile(`flashcards-backup-${todayStamp()}.json`, backupJson()),
+  'export-text': () => saveFile(`flashcards-${todayStamp()}.txt`, exportText(null)),
+  'local-accept': () => acceptLocal(),
+  'local-dismiss': () => dismissLocal(),
+  'sheet-close': () => closeSheet(),
+  'sheet-pick': el => { const a = ui.sheet && ui.sheet.actions && ui.sheet.actions[+el.dataset.i]; closeSheet(); if (a && a.fn) a.fn(); },
+  'sheet-submit': () => submitPrompt(),
+  'copy-export': () => copyExport(),
+  'gh-connect': () => ghConnect(),
+  'gh-sync': () => ghSync(),
+  'gh-disconnect': () => confirmSheet({ title: 'Disconnect this device from GitHub?', message: 'Your cards stay on this device and in your GitHub repository. Connect again any time with a token.', confirm: 'Disconnect', onConfirm: () => { gh.cfg = null; gh.sha = null; gh.status = 'off'; ghSaveCfg(); render(); toast('Disconnected from GitHub'); } }),
+  'file-pick': () => filePick(),
+  'file-allow': () => fileAllow(),
+  'file-stop': () => fileStop(),
+};
+
+/* ---------- keyboard ---------- */
+function onKey(e) {
+  if ($('#sheet-root').firstChild) {
+    if (e.key === 'Escape') { e.preventDefault(); closeSheet(); }
+    else if (e.key === 'Enter' && e.target.id === 'sheet-input') { e.preventDefault(); submitPrompt(); }
+    return;
+  }
+  if (e.isComposing || e.keyCode === 229) return;
+  const t = e.target, tag = (t.tagName || '').toLowerCase(), name = ui.route.name, mod = e.metaKey || e.ctrlKey, key = e.key;
+  const editing = name === 'add' || name === 'edit';
+  if (editing && mod && key === 'Enter') { e.preventDefault(); if (name === 'add') addFromDraft(); else saveEdit(); return; }
+  if (tag === 'textarea' || tag === 'input' || tag === 'select' || t.isContentEditable) {
+    if (editing && t.matches && t.matches('textarea[data-bind]')) {
+      const tool = (mod && !e.altKey && !e.shiftKey && e.code === 'KeyB') ? 'bold'
+        : (e.altKey && !mod && e.code === 'KeyC') ? 'cloze'
+        : (e.altKey && !mod && e.code === 'KeyM') ? 'math' : null;
+      if (tool) {
+        e.preventDefault();
+        ui.lastField = t.dataset.bind;
+        ui.sel = { field: t.dataset.bind, start: t.selectionStart, end: t.selectionEnd };
+        wrapTool(tool);
+        return;
+      }
+    }
+    if (key === 'Escape') { t.blur(); if (editing) { e.preventDefault(); back(); } }
+    return;
+  }
+  if (name === 'study' && mod && key.toLowerCase() === 'z') { e.preventDefault(); undo(); return; }
+  if (mod || e.altKey) return;
+  if (tag === 'button' && (key === 'Enter' || key === ' ')) return;
+  if (key === '?') { e.preventDefault(); shortcutsSheet(); return; }
+  if (name === 'study') {
+    const s = ui.session;
+    if (key === ' ' || key === 'Enter') { e.preventDefault(); if (s && s.cur && !s.revealed) reveal(); else if (s && s.revealed) rate(3); }
+    else if (/^[1-4]$/.test(key)) { if (s && s.revealed) { e.preventDefault(); rate(+key); } }
+    else if (key === 'z' || key === 'u') undo();
+    else if (key === 'e' && s && s.cur) go('edit', s.cur.nid);
+    else if (key === 'Escape') back();
+    return;
+  }
+  if (name === 'browse' && ui.browse.selecting) {
+    if (key === 'Escape') { e.preventDefault(); ACT['browse-select'](); return; }
+    if ((key === 'Delete' || key === 'Backspace') && ui.browse.sel && ui.browse.sel.size) { e.preventDefault(); deleteSelected(); return; }
+  }
+  if (key === 'Escape') { if (name !== 'home') { e.preventDefault(); back(); } return; }
+  if (editing || !state.loaded) return;
+  const deckArg = name === 'deck' && deckById(ui.route.arg) ? ui.route.arg : '', k = key.toLowerCase(), ds = decks();
+  if (k === 'a') { e.preventDefault(); go('add', deckArg); }
+  else if (k === 'b') { e.preventDefault(); go('browse', deckArg || 'all'); }
+  else if (k === 's' && ds.length) { e.preventDefault(); go('study', deckArg || (ds.length === 1 ? ds[0].id : 'all')); }
+  else if (key === '/') {
+    e.preventDefault();
+    if (name === 'browse') { const q = $('#browse-q', app); if (q) q.focus(); }
+    else { ui.focusSearch = true; go('browse', deckArg || 'all'); }
+  }
+}
+
+/* ---------- events ---------- */
+function onVisibility(hidden) {
+  if (hidden === true || document.visibilityState === 'hidden') {
+    if (store.mode === 'db' && queue.size) { clearTimeout(flushTimer); flush(); }
+    if (store.mode === 'local' && lsTimer) { clearTimeout(lsTimer); lsSave(); }
+    if (ghReady() && gh.firstDirty) ghSync();
+  } else if (state.loaded) {
+    scheduleRefresh();
+    if (ghReady() && Date.now() - gh.lastSync > 60000) ghSync();
+  }
+}
+function bindEvents() {
+  window.addEventListener('hashchange', () => route());
+  document.addEventListener('click', e => {
+    const el = e.target.closest && e.target.closest('[data-act]');
+    if (!el || el.disabled) return;
+    const fn = ACT[el.dataset.act];
+    if (!fn) return;
+    e.preventDefault();
+    fn(el, e);
+  });
+  document.addEventListener('input', e => {
+    const t = e.target;
+    if (t.matches('textarea[data-bind]')) { const d = draft(); if (d) { d[t.dataset.bind] = t.value; autoGrow(t); liveForm(); } }
+    else if (t.id === 'browse-q') {
+      ui.browse.q = t.value; ui.browse.limit = 100;
+      clearTimeout(ui.browseTimer);
+      ui.browseTimer = setTimeout(() => { pruneBrowseSel(); refreshBrowse(); }, 150);
+    } else if (t.id === 'imp-text') {
+      const imp = impState();
+      imp.text = t.value; imp.fileName = '';
+      clearTimeout(ui.impTimer);
+      ui.impTimer = setTimeout(reparseImport, 250);
+    } else if (t.id === 'ret') { const o = $('#ret-out'); if (o) o.textContent = t.value + '%'; }
+    else if (t.dataset && t.dataset.imp === 'newName') impState().newName = t.value;
+  });
+  document.addEventListener('change', e => {
+    const t = e.target;
+    if (t.matches('select[data-bind="dk"]')) onDeckSelect(t);
+    else if (t.id === 'browse-deck') { ui.browse.deck = t.value; ui.browse.limit = 100; pruneBrowseSel(); refreshBrowse(); }
+    else if (t.dataset && t.dataset.lad) saveLadder(t);
+    else if (t.dataset && t.dataset.pref) savePref(t);
+    else if (t.dataset && t.dataset.imp) onImpChange(t);
+    else if (t.id === 'file-input') onFile(t);
+  });
+  const track = t => { if (t && t.matches && t.matches('textarea[data-bind]')) ui.sel = { field: t.dataset.bind, start: t.selectionStart, end: t.selectionEnd }; };
+  document.addEventListener('focusin', e => { const t = e.target; if (t.matches && t.matches('textarea[data-bind]')) ui.lastField = t.dataset.bind; });
+  document.addEventListener('focusout', e => track(e.target));
+  document.addEventListener('selectionchange', () => track(document.activeElement));
+  document.addEventListener('dragover', e => {
+    const types = e.dataTransfer ? Array.from(e.dataTransfer.types || []) : [];
+    if (types.includes('Files')) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; }
+  });
+  document.addEventListener('drop', e => {
+    const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (!f) return;
+    e.preventDefault();
+    if (state.loaded) onFileObj(f);
+  });
+  document.addEventListener('keydown', onKey);
+  document.addEventListener('visibilitychange', () => onVisibility());
+  window.addEventListener('pagehide', () => onVisibility(true));
+  window.addEventListener('resize', () => {
+    clearTimeout(ui.resizeTimer);
+    ui.resizeTimer = setTimeout(() => {
+      const card = ui.route.name === 'study' && ui.session && $('.stage .card', app);
+      if (card) { ui.session.fitKey = null; card.classList.add('fitting'); scheduleFit(card); }
+    }, 200);
+  });
+}
+
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => { /* works without it, just not offline */ }); });
+}
+boot();
+})();
+</script>
+</body>
+</html>

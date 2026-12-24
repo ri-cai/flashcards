@@ -101,7 +101,7 @@ body {
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--desk); }
 button, input, select, textarea { font: inherit; color: inherit; }
 @media (display-mode: standalone) {
-  :root { padding-top: calc(env(safe-area-inset-top, 0px) + 6px); }
+  :root { padding-top: calc(env(safe-area-inset-top, 0px) + 14px); }
 }
 html { touch-action: manipulation; }
 button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; cursor: pointer; }
@@ -115,6 +115,8 @@ claude-header {
   --claude-height: 44px; --claude-font-family: var(--ui);
 }
 .grow { flex: 1; }
+.homebar { padding-left: 20px; }
+.homebar .title { margin: 0; }
 .scroll { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 2px 20px 28px; }
 .dock { flex: none; display: grid; gap: 10px; padding: 10px 16px 12px; }
 .title { font-size: 34px; line-height: 1.08; font-weight: 700; letter-spacing: -.022em; margin: 4px 0 8px; overflow-wrap: anywhere; }
@@ -2571,12 +2573,12 @@ function viewHome() {
     tn += k.newShow; tl += k.lrn; tr += k.dueShow;
     return `<button class="deck-row" data-act="open-deck" data-id="${d.id}"><span class="dname">${deckLabel(d.name)}</span>${num(k.newShow, 'new')}${num(k.lrn, 'lrn')}${num(k.dueShow, 'due')}</button>`;
   }).join('');
-  const header = `<claude-header class="bar"><span class="grow"></span><button class="icon-btn" data-act="go" data-to="stats" aria-label="Stats">${I.stats}</button><button class="icon-btn" data-act="go" data-to="prefs" aria-label="Settings">${I.prefs}</button></claude-header>`;
+  const header = `<claude-header class="bar homebar"><h1 class="title">Decks</h1><span class="grow"></span><button class="icon-btn" data-act="go" data-to="stats" aria-label="Stats">${I.stats}</button><button class="icon-btn" data-act="go" data-to="prefs" aria-label="Settings">${I.prefs}</button></claude-header>`;
   const offer = ui.localOffer ? `<div class="banner"><p>This device has ${fmtNum(ui.localOffer.count)} ${plural(ui.localOffer.count, 'card')} that ${ui.localOffer.count === 1 ? 'isn’t' : 'aren’t'} in your account yet.</p><div class="row-btns"><button class="btn primary" data-act="local-accept">Add them</button><button class="btn" data-act="local-dismiss">Ignore</button></div></div>` : '';
   const sync = '';   // syncing shows as a short popup instead
   if (!ds.length) {
     return `<div class="view">${header}<main class="scroll">
-      <h1 class="title">Decks</h1>${sync}${offer}
+      ${sync}${offer}
       <p class="lede">Cards come back right before you’d forget them. Start a deck of your own, or bring one over from Anki.</p>
       <div class="stack">
         <button class="btn primary big" data-act="new-deck">Create a deck</button>
@@ -2590,7 +2592,6 @@ function viewHome() {
   if (streak > 1) line += ` ${streak}-day streak.`;
   const studyArg = ds.length === 1 ? ds[0].id : 'all';
   return `<div class="view">${header}<main class="scroll">
-    <h1 class="title">Decks</h1>
     <p class="summary">${esc(line)}</p>${sync}${offer}
     <div class="decks"><div class="decks-head"><span>Deck</span><span>New</span><span>Learn</span><span>Due</span></div>${rows}</div>
     <div class="links"><button class="btn ghost" data-act="go" data-to="add">Add cards</button><button class="btn ghost" data-act="new-deck">New deck</button><button class="btn ghost" data-act="go" data-to="import">Import</button><button class="btn ghost" data-act="go" data-to="browse" data-arg="all">Browse</button><button class="btn ghost fine-only" data-act="shortcuts">Shortcuts</button></div>

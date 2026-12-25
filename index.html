@@ -103,6 +103,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 @media (display-mode: standalone) {
   :root { padding-top: calc(env(safe-area-inset-top, 0px) + 22px); }
 }
+@media (min-width: 700px) and (hover: hover) and (pointer: fine) {
+  :root { padding-top: 40px; }   /* on a computer, start a little further from the top of the window */
+}
 html { touch-action: manipulation; }
 button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; cursor: pointer; }
 :focus-visible { outline: 2.5px solid var(--blue); outline-offset: 2px; }
